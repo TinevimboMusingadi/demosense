@@ -82,3 +82,18 @@ district_tracts = Table(
 )
 
 
+class District(Base):
+    __tablename__ = "districts"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    state_id: Mapped[int] = mapped_column(ForeignKey("states.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(8))  # CD (congress), SD (state senate), AD (assembly)
+    number: Mapped[int] = mapped_column(Integer)
+    name: Mapped[str] = mapped_column(String(80))
+
+    counties: Mapped[list[County]] = relationship(secondary=district_counties)
+    __table_args__ = (UniqueConstraint("state_id", "kind", "number"),)
+
+
+# ---------------------------------------------------------------- people & communities
+
+
