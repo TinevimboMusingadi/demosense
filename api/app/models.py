@@ -97,3 +97,28 @@ class District(Base):
 # ---------------------------------------------------------------- people & communities
 
 
+class User(Base):
+    __tablename__ = "users"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(String(254), unique=True)
+    name: Mapped[str] = mapped_column(String(120))
+    password_hash: Mapped[str] = mapped_column(String(255))
+    role: Mapped[str] = mapped_column(String(20), default="MEMBER", index=True)
+    state_id: Mapped[int | None] = mapped_column(ForeignKey("states.id"))
+    county_id: Mapped[int | None] = mapped_column(ForeignKey("counties.id"), index=True)
+    home_community_id: Mapped[int | None] = mapped_column(ForeignKey("communities.id"))
+    bio: Mapped[str] = mapped_column(Text, default="")
+    expertise: Mapped[list[str]] = mapped_column(ARRAY(String(60)), default=list)
+    availability: Mapped[str] = mapped_column(String(20), default="volunteer")  # volunteer|paid|both|none
+    title: Mapped[str] = mapped_column(String(120), default="")
+    avatar_color: Mapped[str] = mapped_column(String(9), default="#0015BC")
+    karma: Mapped[int] = mapped_column(Integer, default=0)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = _now()
+
+    county: Mapped[County | None] = relationship(foreign_keys=[county_id])
+    home_community: Mapped["Community | None"] = relationship(foreign_keys=[home_community_id])
+
+    __table_args__ = (Index("ix_users_expertise", "expertise", postgresql_using="gin"),)
+
+
