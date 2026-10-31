@@ -17,3 +17,7 @@ def _normalize(url: str) -> str:
 
 DATABASE_URL = _normalize(settings.database_url)
 
+engine = create_async_engine(DATABASE_URL, pool_size=10, max_overflow=20, pool_pre_ping=True)
+SessionLocal = async_sessionmaker(engine, expire_on_commit=False)
+
+
