@@ -67,3 +67,10 @@ class CensusTract(Base):
     median_income: Mapped[int | None] = mapped_column(Integer)
 
 
+district_counties = Table(
+    "district_counties",
+    Base.metadata,
+    Column("district_id", ForeignKey("districts.id", ondelete="CASCADE"), primary_key=True),
+    Column("county_id", ForeignKey("counties.id", ondelete="CASCADE"), primary_key=True),
+)
+
