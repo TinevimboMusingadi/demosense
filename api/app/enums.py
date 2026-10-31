@@ -34,3 +34,12 @@ class PostType(StrEnum):
     DISCUSSION = "DISCUSSION"
 
 
+# Minimum role needed to create each post type (everything else: any member).
+POST_TYPE_MIN_ROLE: dict[PostType, Role] = {
+    PostType.POSITION_PAPER: Role.CLUB_OFFICER,
+    PostType.SURVEY: Role.CLUB_OFFICER,
+    PostType.RFI: Role.COUNTY,
+    PostType.CLUB_HEALTH: Role.CLUB_OFFICER,
+}
+
+
