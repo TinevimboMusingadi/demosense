@@ -56,3 +56,14 @@ class County(Base):
     state: Mapped[State] = relationship()
 
 
+class CensusTract(Base):
+    """Census tract (11-digit GEOID). Boundaries are loaded separately (PostGIS) in a later phase."""
+
+    __tablename__ = "census_tracts"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    geoid: Mapped[str] = mapped_column(String(11), unique=True)
+    county_id: Mapped[int] = mapped_column(ForeignKey("counties.id"), index=True)
+    population: Mapped[int | None] = mapped_column(Integer)
+    median_income: Mapped[int | None] = mapped_column(Integer)
+
+
