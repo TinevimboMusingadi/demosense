@@ -69,3 +69,7 @@ class TicketStatus(StrEnum):
     RESOLVED = "RESOLVED"
 
 
+class AlertSeverity(StrEnum):
+    INFO = "INFO"
+    WARNING = "WARNING"
+    CRITICAL = "CRITICAL"
