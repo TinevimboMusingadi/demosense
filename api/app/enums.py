@@ -49,3 +49,17 @@ class PostStatus(StrEnum):
     CLOSED = "CLOSED"
 
 
+ISSUE_TAGS = [
+    "Economy",
+    "Health care",
+    "Schools",
+    "Local business",
+    "Jobs & workforce",
+    "Infrastructure",
+    "Housing",
+    "Voting rights",
+    "Environment",
+    "Other",
+]
+
+
