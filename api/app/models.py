@@ -36,3 +36,11 @@ def _now() -> Mapped[datetime]:
 # ---------------------------------------------------------------- geography
 
 
+class State(Base):
+    __tablename__ = "states"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(2), unique=True)
+    name: Mapped[str] = mapped_column(String(64))
+    fips: Mapped[str] = mapped_column(String(2), unique=True)
+
+
