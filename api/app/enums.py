@@ -43,3 +43,9 @@ POST_TYPE_MIN_ROLE: dict[PostType, Role] = {
 }
 
 
+class PostStatus(StrEnum):
+    OPEN = "OPEN"
+    ANSWERED = "ANSWERED"
+    CLOSED = "CLOSED"
+
+
