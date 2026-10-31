@@ -13,3 +13,11 @@ class Role(StrEnum):
 ROLE_RANK = {r: i for i, r in enumerate(Role)}
 
 
+class CommunityKind(StrEnum):
+    CLUB = "CLUB"
+    COUNTY = "COUNTY"
+    STATE = "STATE"
+    CAUCUS = "CAUCUS"
+    TOPIC = "TOPIC"
+
+
