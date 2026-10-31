@@ -74,3 +74,11 @@ district_counties = Table(
     Column("county_id", ForeignKey("counties.id", ondelete="CASCADE"), primary_key=True),
 )
 
+district_tracts = Table(
+    "district_tracts",
+    Base.metadata,
+    Column("district_id", ForeignKey("districts.id", ondelete="CASCADE"), primary_key=True),
+    Column("tract_id", ForeignKey("census_tracts.id", ondelete="CASCADE"), primary_key=True),
+)
+
+
