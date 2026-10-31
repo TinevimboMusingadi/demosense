@@ -44,3 +44,15 @@ class State(Base):
     fips: Mapped[str] = mapped_column(String(2), unique=True)
 
 
+class County(Base):
+    __tablename__ = "counties"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    state_id: Mapped[int] = mapped_column(ForeignKey("states.id"), index=True)
+    fips: Mapped[str] = mapped_column(String(5), unique=True)
+    name: Mapped[str] = mapped_column(String(80))
+    population: Mapped[int | None] = mapped_column(Integer)
+    rural: Mapped[bool] = mapped_column(Boolean, default=False)
+
+    state: Mapped[State] = relationship()
+
+
