@@ -260,3 +260,18 @@ class SurveyQuestion(Base):
     options: Mapped[list[str]] = mapped_column(ARRAY(String(200)), default=list)
 
 
+class SurveyResponse(Base):
+    __tablename__ = "survey_responses"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    survey_id: Mapped[int] = mapped_column(ForeignKey("surveys.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    county_id: Mapped[int | None] = mapped_column(ForeignKey("counties.id"))
+    answers: Mapped[dict] = mapped_column(JSONB)  # {question_id: value | [values]}
+    created_at: Mapped[datetime] = _now()
+
+    __table_args__ = (UniqueConstraint("survey_id", "user_id"),)
+
+
+# ---------------------------------------------------------------- club operations
+
+
