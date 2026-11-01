@@ -151,3 +151,16 @@ class Community(Base):
     county: Mapped[County | None] = relationship()
 
 
+class Membership(Base):
+    __tablename__ = "memberships"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    community_id: Mapped[int] = mapped_column(
+        ForeignKey("communities.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
+    role: Mapped[str] = mapped_column(String(10), default="member")  # member | officer
+    joined_at: Mapped[datetime] = _now()
+
+
+# ---------------------------------------------------------------- content
+
+
