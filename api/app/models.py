@@ -275,3 +275,24 @@ class SurveyResponse(Base):
 # ---------------------------------------------------------------- club operations
 
 
+class ClubHealthReport(Base):
+    __tablename__ = "club_health_reports"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    community_id: Mapped[int] = mapped_column(ForeignKey("communities.id", ondelete="CASCADE"), index=True)
+    month: Mapped[date] = mapped_column(Date)
+    membership: Mapped[int] = mapped_column(Integer)
+    new_members: Mapped[int] = mapped_column(Integer, default=0)
+    attendance: Mapped[int] = mapped_column(Integer)
+    meetings_held: Mapped[int] = mapped_column(Integer, default=1)
+    officers_filled: Mapped[int] = mapped_column(Integer)
+    officers_total: Mapped[int] = mapped_column(Integer, default=5)
+    funds_raised: Mapped[int] = mapped_column(Integer, default=0)
+    volunteer_hours: Mapped[int] = mapped_column(Integer, default=0)
+    notes: Mapped[str] = mapped_column(Text, default="")
+    submitted_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = _now()
+
+    community: Mapped[Community] = relationship()
+    __table_args__ = (UniqueConstraint("community_id", "month"),)
+
+
