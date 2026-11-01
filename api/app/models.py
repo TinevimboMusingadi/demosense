@@ -133,3 +133,21 @@ class RefreshToken(Base):
     created_at: Mapped[datetime] = _now()
 
 
+class Community(Base):
+    __tablename__ = "communities"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    slug: Mapped[str] = mapped_column(String(64), unique=True)
+    name: Mapped[str] = mapped_column(String(120))
+    kind: Mapped[str] = mapped_column(String(10), index=True)
+    parent_id: Mapped[int | None] = mapped_column(ForeignKey("communities.id"), index=True)
+    state_id: Mapped[int | None] = mapped_column(ForeignKey("states.id"))
+    county_id: Mapped[int | None] = mapped_column(ForeignKey("counties.id"), index=True)
+    description: Mapped[str] = mapped_column(Text, default="")
+    color: Mapped[str] = mapped_column(String(9), default="#0015BC")
+    member_count: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = _now()
+
+    parent: Mapped["Community | None"] = relationship(remote_side="Community.id")
+    county: Mapped[County | None] = relationship()
+
+
