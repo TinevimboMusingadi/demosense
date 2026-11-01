@@ -334,3 +334,18 @@ class Alert(Base):
     county: Mapped[County | None] = relationship()
 
 
+class AiSummary(Base):
+    __tablename__ = "ai_summaries"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    scope: Mapped[str] = mapped_column(String(80), index=True)  # state:CA | county:06037 | community:slug | tag:Housing
+    days: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(10), default="pending")  # pending|done|error
+    summary: Mapped[str] = mapped_column(Text, default="")
+    stats: Mapped[dict] = mapped_column(JSONB, default=dict)
+    keywords: Mapped[list] = mapped_column(JSONB, default=list)
+    model: Mapped[str] = mapped_column(String(60), default="")
+    post_count: Mapped[int] = mapped_column(Integer, default=0)
+    requested_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = _now()
+
+
