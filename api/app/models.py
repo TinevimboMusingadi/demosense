@@ -219,3 +219,21 @@ class Comment(Base):
     author: Mapped[User] = relationship()
 
 
+class Vote(Base):
+    __tablename__ = "votes"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    post_id: Mapped[int | None] = mapped_column(ForeignKey("posts.id", ondelete="CASCADE"), index=True)
+    comment_id: Mapped[int | None] = mapped_column(ForeignKey("comments.id", ondelete="CASCADE"), index=True)
+    value: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = _now()
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "post_id", name="uq_vote_post"),
+        UniqueConstraint("user_id", "comment_id", name="uq_vote_comment"),
+    )
+
+
+# ---------------------------------------------------------------- surveys
+
+
