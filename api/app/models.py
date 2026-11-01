@@ -164,3 +164,42 @@ class Membership(Base):
 # ---------------------------------------------------------------- content
 
 
+class Post(Base):
+    __tablename__ = "posts"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    community_id: Mapped[int] = mapped_column(ForeignKey("communities.id"), index=True)
+    author_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    type: Mapped[str] = mapped_column(String(24), index=True)
+    title: Mapped[str] = mapped_column(String(300))
+    body: Mapped[str] = mapped_column(Text, default="")
+    issue_tags: Mapped[list[str]] = mapped_column(ARRAY(String(40)), default=list)
+    county_id: Mapped[int | None] = mapped_column(ForeignKey("counties.id"), index=True)
+    tract_id: Mapped[int | None] = mapped_column(ForeignKey("census_tracts.id"))
+    structured: Mapped[dict] = mapped_column(JSONB, default=dict)
+    status: Mapped[str | None] = mapped_column(String(12))
+    anonymous: Mapped[bool] = mapped_column(Boolean, default=False)
+    upvotes: Mapped[int] = mapped_column(Integer, default=0)
+    downvotes: Mapped[int] = mapped_column(Integer, default=0)
+    score: Mapped[int] = mapped_column(Integer, default=0)
+    hot_rank: Mapped[float] = mapped_column(Float, default=0.0)
+    comment_count: Mapped[int] = mapped_column(Integer, default=0)
+    is_deleted: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = _now()
+    search: Mapped[str] = mapped_column(
+        TSVECTOR,
+        Computed("to_tsvector('english', coalesce(title, '') || ' ' || coalesce(body, ''))", persisted=True),
+    )
+
+    author: Mapped[User] = relationship()
+    community: Mapped[Community] = relationship()
+    county: Mapped[County | None] = relationship()
+
+    __table_args__ = (
+        Index("ix_posts_hot", "hot_rank"),
+        Index("ix_posts_created", "created_at"),
+        Index("ix_posts_tags", "issue_tags", postgresql_using="gin"),
+        Index("ix_posts_structured", "structured", postgresql_using="gin"),
+        Index("ix_posts_search", "search", postgresql_using="gin"),
+    )
+
+
