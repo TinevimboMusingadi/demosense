@@ -250,3 +250,13 @@ class Survey(Base):
     )
 
 
+class SurveyQuestion(Base):
+    __tablename__ = "survey_questions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    survey_id: Mapped[int] = mapped_column(ForeignKey("surveys.id", ondelete="CASCADE"), index=True)
+    position: Mapped[int] = mapped_column(Integer)
+    kind: Mapped[str] = mapped_column(String(10))  # single | multi | scale | text
+    prompt: Mapped[str] = mapped_column(String(500))
+    options: Mapped[list[str]] = mapped_column(ARRAY(String(200)), default=list)
+
+
