@@ -237,3 +237,16 @@ class Vote(Base):
 # ---------------------------------------------------------------- surveys
 
 
+class Survey(Base):
+    __tablename__ = "surveys"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    post_id: Mapped[int] = mapped_column(ForeignKey("posts.id", ondelete="CASCADE"), unique=True)
+    closes_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    response_count: Mapped[int] = mapped_column(Integer, default=0)
+
+    post: Mapped[Post] = relationship()
+    questions: Mapped[list["SurveyQuestion"]] = relationship(
+        order_by="SurveyQuestion.position", cascade="all, delete-orphan"
+    )
+
+
