@@ -349,3 +349,21 @@ class AiSummary(Base):
     created_at: Mapped[datetime] = _now()
 
 
+class HelpTicket(Base):
+    __tablename__ = "help_tickets"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    subject: Mapped[str] = mapped_column(String(200))
+    body: Mapped[str] = mapped_column(Text)
+    category: Mapped[str] = mapped_column(String(30), default="general")
+    status: Mapped[str] = mapped_column(String(12), default="OPEN", index=True)
+    assigned_to: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    resolution: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = _now()
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+    user: Mapped[User] = relationship(foreign_keys=[user_id])
+
+
