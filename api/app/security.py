@@ -1,0 +1,18 @@
+import hashlib
+import secrets
+from datetime import UTC, datetime, timedelta
+
+import jwt
+from argon2 import PasswordHasher
+from argon2.exceptions import InvalidHashError, VerifyMismatchError
+from fastapi import Response
+
+from app.config import settings
+
+_hasher = PasswordHasher()
+
+ACCESS_COOKIE = "ds_access"
+REFRESH_COOKIE = "ds_refresh"
+ALGORITHM = "HS256"
+
+
