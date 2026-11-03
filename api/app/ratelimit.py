@@ -11,3 +11,7 @@ from starlette.responses import JSONResponse
 
 from app.config import settings
 
+log = logging.getLogger(__name__)
+_redis: redis.Redis | None = None
+
+
