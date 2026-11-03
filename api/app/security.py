@@ -67,3 +67,6 @@ def set_auth_cookies(response: Response, access: str, refresh: str) -> None:
     response.set_cookie(REFRESH_COOKIE, refresh, max_age=settings.refresh_token_days * 86400, **common)
 
 
+def clear_auth_cookies(response: Response) -> None:
+    for name in (ACCESS_COOKIE, REFRESH_COOKIE):
+        response.delete_cookie(name, path="/", domain=settings.cookie_domain)
