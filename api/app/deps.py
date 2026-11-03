@@ -71,3 +71,11 @@ async def can_manage_community(db: AsyncSession, user: User, community: Communit
     return bool(m and m.role == "officer")
 
 
+async def audit(db: AsyncSession, request: Request | None, user: User | None, action: str, target: str = "",
+                **detail) -> None:
+    ip = ""
+    if request is not None:
+        ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (
+            request.client.host if request.client else ""
+        )
+    db.add(AuditLog(user_id=user.id if user else None, action=action, target=target, ip=ip, detail=detail))
