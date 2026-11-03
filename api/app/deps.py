@@ -19,3 +19,16 @@ def _token_from_request(request: Request) -> str | None:
     return request.cookies.get(ACCESS_COOKIE)
 
 
+async def get_optional_user(request: Request, db: DB) -> User | None:
+    token = _token_from_request(request)
+    if not token:
+        return None
+    payload = decode_access_token(token)
+    if not payload:
+        return None
+    user = await db.get(User, int(payload["sub"]))
+    if not user or not user.is_active:
+        return None
+    return user
+
+
