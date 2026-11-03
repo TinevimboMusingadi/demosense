@@ -15,3 +15,10 @@ log = logging.getLogger(__name__)
 _redis: redis.Redis | None = None
 
 
+def get_redis() -> redis.Redis:
+    global _redis
+    if _redis is None:
+        _redis = redis.from_url(settings.redis_url, socket_timeout=0.5, socket_connect_timeout=0.5)
+    return _redis
+
+
