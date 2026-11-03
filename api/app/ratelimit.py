@@ -22,3 +22,12 @@ def get_redis() -> redis.Redis:
     return _redis
 
 
+def _bucket(request: Request) -> tuple[str, int]:
+    path = request.url.path
+    if path.startswith("/auth/login") or path.startswith("/auth/register"):
+        return "auth", settings.rate_limit_auth_per_minute
+    if request.method in ("POST", "PUT", "PATCH", "DELETE"):
+        return "write", settings.rate_limit_write_per_minute
+    return "read", settings.rate_limit_per_minute
+
+
