@@ -16,3 +16,7 @@ REFRESH_COOKIE = "ds_refresh"
 ALGORITHM = "HS256"
 
 
+def hash_password(password: str) -> str:
+    return _hasher.hash(password)
+
+
