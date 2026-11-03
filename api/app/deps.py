@@ -12,3 +12,10 @@ from app.security import ACCESS_COOKIE, decode_access_token
 DB = Annotated[AsyncSession, Depends(get_session)]
 
 
+def _token_from_request(request: Request) -> str | None:
+    auth = request.headers.get("authorization", "")
+    if auth.lower().startswith("bearer "):
+        return auth[7:]
+    return request.cookies.get(ACCESS_COOKIE)
+
+
