@@ -46,3 +46,12 @@ def has_role(user: User, minimum: Role) -> bool:
     return ROLE_RANK[Role(user.role)] >= ROLE_RANK[minimum]
 
 
+def require_role(minimum: Role):
+    async def checker(user: CurrentUser) -> User:
+        if not has_role(user, minimum):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, f"Requires {minimum.value} role or higher")
+        return user
+
+    return checker
+
+
