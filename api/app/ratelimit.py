@@ -31,3 +31,28 @@ def _bucket(request: Request) -> tuple[str, int]:
     return "read", settings.rate_limit_per_minute
 
 
+class RateLimitMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next):
+        if not settings.rate_limit_enabled or request.url.path in ("/health", "/docs", "/openapi.json"):
+            return await call_next(request)
+        ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (
+            request.client.host if request.client else "unknown"
+        )
+        bucket, limit = _bucket(request)
+        window = int(time.time() // 60)
+        key = f"rl:{bucket}:{ip}:{window}"
+        try:
+            r = get_redis()
+            count = await r.incr(key)
+            if count == 1:
+                await r.expire(key, 65)
+        except Exception as exc:  # noqa: BLE001
+            log.debug("rate limiter unavailable: %s", exc)
+            return await call_next(request)
+        if count > limit:
+            return JSONResponse(
+                {"detail": "Too many requests — slow down a moment."},
+                status_code=429,
+                headers={"Retry-After": str(60 - int(time.time()) % 60)},
+            )
+        return await call_next(request)
