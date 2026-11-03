@@ -42,3 +42,7 @@ OptionalUser = Annotated[User | None, Depends(get_optional_user)]
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
+def has_role(user: User, minimum: Role) -> bool:
+    return ROLE_RANK[Role(user.role)] >= ROLE_RANK[minimum]
+
+
