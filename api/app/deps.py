@@ -55,3 +55,19 @@ def require_role(minimum: Role):
     return checker
 
 
+async def can_manage_community(db: AsyncSession, user: User, community: Community) -> bool:
+    """Region-scoped admin rights: national/admin everywhere, state in their state, county in their
+    county, club officers in clubs where they hold an officer membership."""
+    role = Role(user.role)
+    if role in (Role.ADMIN, Role.NATIONAL):
+        return True
+    if role == Role.STATE:
+        return community.state_id is not None and community.state_id == user.state_id
+    if role == Role.COUNTY:
+        return community.county_id is not None and community.county_id == user.county_id
+    m = await db.scalar(
+        select(Membership).where(Membership.user_id == user.id, Membership.community_id == community.id)
+    )
+    return bool(m and m.role == "officer")
+
+
