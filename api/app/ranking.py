@@ -5,3 +5,8 @@ from datetime import datetime
 EPOCH = 1134028003
 
 
+def hot(score: int, created_at: datetime) -> float:
+    order = math.log10(max(abs(score), 1))
+    sign = 1 if score > 0 else -1 if score < 0 else 0
+    seconds = created_at.timestamp() - EPOCH
+    return round(sign * order + seconds / 45000, 7)
