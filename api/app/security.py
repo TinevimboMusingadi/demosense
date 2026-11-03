@@ -47,3 +47,7 @@ def decode_access_token(token: str) -> dict | None:
     return payload if payload.get("typ") == "access" else None
 
 
+def new_refresh_token() -> str:
+    return secrets.token_urlsafe(48)
+
+
