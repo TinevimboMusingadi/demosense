@@ -33,3 +33,12 @@ class CountyOut(ORM):
     rural: bool = False
 
 
+class UserBrief(ORM):
+    id: int
+    name: str
+    role: str
+    title: str = ""
+    avatar_color: str
+    karma: int = 0
+
+
