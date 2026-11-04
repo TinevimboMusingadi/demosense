@@ -120,3 +120,11 @@ class RfiFields(BaseModel):
     due_date: date | None = None
 
 
+class HowtoFields(BaseModel):
+    category: Literal[
+        "canvassing", "gotv", "fundraising", "meetings", "resolutions", "digital", "volunteers", "other"
+    ]
+    video_url: HttpUrl | None = None
+    difficulty: Literal["beginner", "intermediate", "advanced"] = "beginner"
+
+
