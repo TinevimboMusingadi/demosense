@@ -95,3 +95,8 @@ class ConditionReportFields(BaseModel):
     trend: Literal["improving", "stable", "worsening"] = "stable"
 
 
+class ImpactStoryFields(BaseModel):
+    impacted_by: Literal["employer", "insurer", "medical_provider", "legislation", "agency", "landlord", "other"]
+    consent_to_share: bool = False
+
+
