@@ -88,3 +88,10 @@ class CommunityDetail(CommunityOut):
 Severity = Literal["low", "medium", "high", "critical"]
 
 
+class ConditionReportFields(BaseModel):
+    severity: Severity = "medium"
+    affected_people: int | None = Field(default=None, ge=0)
+    location: str = Field(default="", max_length=200)
+    trend: Literal["improving", "stable", "worsening"] = "stable"
+
+
