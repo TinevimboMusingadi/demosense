@@ -115,3 +115,8 @@ class OppositionFields(BaseModel):
     voter_suppression: bool = False
 
 
+class RfiFields(BaseModel):
+    requested_by: str = Field(max_length=200)
+    due_date: date | None = None
+
+
