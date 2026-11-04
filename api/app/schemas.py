@@ -13,3 +13,10 @@ class ORM(BaseModel):
 # ---------------------------------------------------------------- auth / users
 
 
+class RegisterIn(BaseModel):
+    email: EmailStr
+    name: str = Field(min_length=2, max_length=120)
+    password: str = Field(min_length=8, max_length=200)
+    county_fips: str | None = None
+
+
