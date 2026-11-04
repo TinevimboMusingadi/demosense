@@ -64,3 +64,15 @@ class ProfileUpdate(BaseModel):
 # ---------------------------------------------------------------- communities
 
 
+class CommunityOut(ORM):
+    id: int
+    slug: str
+    name: str
+    kind: str
+    description: str
+    color: str
+    member_count: int
+    parent_slug: str | None = None
+    county: CountyOut | None = None
+
+
