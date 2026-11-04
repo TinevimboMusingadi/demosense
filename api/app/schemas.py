@@ -106,3 +106,12 @@ class PositionPaperFields(BaseModel):
     caucus: str = Field(default="", max_length=120)
 
 
+class OppositionFields(BaseModel):
+    medium: Literal["mail", "tv", "digital", "radio", "text", "in_person", "signage", "other"]
+    sponsor: str = Field(default="", max_length=200)
+    target_audience: str = Field(default="", max_length=200)
+    location: str = Field(default="", max_length=200)
+    media_url: HttpUrl | None = None
+    voter_suppression: bool = False
+
+
