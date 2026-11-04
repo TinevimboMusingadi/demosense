@@ -20,3 +20,8 @@ class RegisterIn(BaseModel):
     county_fips: str | None = None
 
 
+class LoginIn(BaseModel):
+    email: EmailStr
+    password: str
+
+
