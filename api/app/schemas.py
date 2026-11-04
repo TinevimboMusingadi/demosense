@@ -100,3 +100,9 @@ class ImpactStoryFields(BaseModel):
     consent_to_share: bool = False
 
 
+class PositionPaperFields(BaseModel):
+    summary: str = Field(default="", max_length=1000)
+    document_url: HttpUrl | None = None
+    caucus: str = Field(default="", max_length=120)
+
+
