@@ -42,3 +42,13 @@ class UserBrief(ORM):
     karma: int = 0
 
 
+class UserOut(UserBrief):
+    email: EmailStr | None = None
+    bio: str = ""
+    expertise: list[str] = []
+    availability: str = "volunteer"
+    county: CountyOut | None = None
+    home_community_slug: str | None = None
+    created_at: datetime
+
+
