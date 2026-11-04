@@ -76,3 +76,15 @@ class CommunityOut(ORM):
     county: CountyOut | None = None
 
 
+class CommunityDetail(CommunityOut):
+    post_count: int = 0
+    is_member: bool = False
+    can_manage: bool = False
+    children: list[CommunityOut] = []
+
+
+# ---------------------------------------------------------------- posts
+
+Severity = Literal["low", "medium", "high", "critical"]
+
+
