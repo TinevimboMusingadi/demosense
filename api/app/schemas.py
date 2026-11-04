@@ -25,3 +25,11 @@ class LoginIn(BaseModel):
     password: str
 
 
+class CountyOut(ORM):
+    id: int
+    fips: str
+    name: str
+    population: int | None = None
+    rural: bool = False
+
+
