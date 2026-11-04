@@ -52,3 +52,15 @@ class UserOut(UserBrief):
     created_at: datetime
 
 
+class ProfileUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=2, max_length=120)
+    title: str | None = Field(default=None, max_length=120)
+    bio: str | None = Field(default=None, max_length=4000)
+    expertise: list[str] | None = Field(default=None, max_length=20)
+    availability: Literal["volunteer", "paid", "both", "none"] | None = None
+    county_fips: str | None = None
+
+
+# ---------------------------------------------------------------- communities
+
+
