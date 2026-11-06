@@ -151,3 +151,8 @@ class SurveyQuestionIn(BaseModel):
     options: list[str] = Field(default=[], max_length=12)
 
 
+class SurveyFields(BaseModel):
+    closes_at: datetime | None = None
+    questions: list[SurveyQuestionIn] = Field(min_length=1, max_length=25)
+
+
