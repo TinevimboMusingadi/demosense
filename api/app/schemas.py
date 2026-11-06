@@ -189,3 +189,8 @@ class PostCreate(BaseModel):
         return list(dict.fromkeys(v))
 
 
+class PostUpdate(BaseModel):
+    status: Literal["OPEN", "ANSWERED", "CLOSED"] | None = None
+    body: str | None = Field(default=None, max_length=40000)
+
+
