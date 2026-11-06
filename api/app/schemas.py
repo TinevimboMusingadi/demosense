@@ -133,3 +133,15 @@ class KnowledgeFields(BaseModel):
     topic: Literal["economy", "history", "employers", "landmarks", "culture", "policy_impact"]
 
 
+class ClubHealthFields(BaseModel):
+    month: date
+    membership: int = Field(ge=0)
+    new_members: int = Field(default=0, ge=0)
+    attendance: int = Field(ge=0)
+    meetings_held: int = Field(default=1, ge=0)
+    officers_filled: int = Field(ge=0)
+    officers_total: int = Field(default=5, ge=1)
+    funds_raised: int = Field(default=0, ge=0)
+    volunteer_hours: int = Field(default=0, ge=0)
+
+
