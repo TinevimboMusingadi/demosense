@@ -128,3 +128,8 @@ class HowtoFields(BaseModel):
     difficulty: Literal["beginner", "intermediate", "advanced"] = "beginner"
 
 
+class KnowledgeFields(BaseModel):
+    town: str = Field(max_length=120)
+    topic: Literal["economy", "history", "employers", "landmarks", "culture", "policy_impact"]
+
+
