@@ -170,3 +170,22 @@ STRUCTURED_SCHEMAS: dict[PostType, type[BaseModel] | None] = {
 }
 
 
+class PostCreate(BaseModel):
+    community_slug: str
+    type: PostType
+    title: str = Field(min_length=4, max_length=300)
+    body: str = Field(default="", max_length=40000)
+    issue_tags: list[str] = Field(default=[], max_length=5)
+    county_fips: str | None = None
+    anonymous: bool = False
+    structured: dict[str, Any] = {}
+
+    @field_validator("issue_tags")
+    @classmethod
+    def known_tags(cls, v: list[str]) -> list[str]:
+        bad = [t for t in v if t not in ISSUE_TAGS]
+        if bad:
+            raise ValueError(f"Unknown issue tags: {bad}")
+        return list(dict.fromkeys(v))
+
+
