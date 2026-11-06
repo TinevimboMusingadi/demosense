@@ -215,3 +215,11 @@ class PostOut(ORM):
     survey_id: int | None = None
 
 
+class FeedOut(BaseModel):
+    items: list[PostOut]
+    next_cursor: str | None
+
+
+# ---------------------------------------------------------------- comments & votes
+
+
