@@ -156,3 +156,17 @@ class SurveyFields(BaseModel):
     questions: list[SurveyQuestionIn] = Field(min_length=1, max_length=25)
 
 
+STRUCTURED_SCHEMAS: dict[PostType, type[BaseModel] | None] = {
+    PostType.CONDITION_REPORT: ConditionReportFields,
+    PostType.IMPACT_STORY: ImpactStoryFields,
+    PostType.POSITION_PAPER: PositionPaperFields,
+    PostType.OPPOSITION: OppositionFields,
+    PostType.RFI: RfiFields,
+    PostType.HOWTO: HowtoFields,
+    PostType.COMMUNITY_KNOWLEDGE: KnowledgeFields,
+    PostType.CLUB_HEALTH: ClubHealthFields,
+    PostType.SURVEY: SurveyFields,
+    PostType.DISCUSSION: None,
+}
+
+
