@@ -194,3 +194,24 @@ class PostUpdate(BaseModel):
     body: str | None = Field(default=None, max_length=40000)
 
 
+class PostOut(ORM):
+    id: int
+    type: str
+    title: str
+    body: str
+    issue_tags: list[str]
+    structured: dict[str, Any]
+    status: str | None
+    score: int
+    upvotes: int
+    downvotes: int
+    comment_count: int
+    created_at: datetime
+    anonymous: bool
+    author: UserBrief | None
+    community: CommunityOut
+    county: CountyOut | None
+    my_vote: int = 0
+    survey_id: int | None = None
+
+
