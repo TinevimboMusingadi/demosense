@@ -145,3 +145,9 @@ class ClubHealthFields(BaseModel):
     volunteer_hours: int = Field(default=0, ge=0)
 
 
+class SurveyQuestionIn(BaseModel):
+    kind: Literal["single", "multi", "scale", "text"]
+    prompt: str = Field(min_length=3, max_length=500)
+    options: list[str] = Field(default=[], max_length=12)
+
+
