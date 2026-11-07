@@ -294,3 +294,17 @@ class ClubHealthIn(ClubHealthFields):
     notes: str = Field(default="", max_length=4000)
 
 
+class ClubHealthOut(ORM):
+    id: int
+    month: date
+    membership: int
+    new_members: int
+    attendance: int
+    meetings_held: int
+    officers_filled: int
+    officers_total: int
+    funds_raised: int
+    volunteer_hours: int
+    notes: str
+
+
