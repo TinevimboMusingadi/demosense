@@ -282,3 +282,10 @@ class SurveyOut(BaseModel):
     is_open: bool
 
 
+class SurveyResponseIn(BaseModel):
+    answers: dict[str, Any]
+
+
+# ---------------------------------------------------------------- club health / events
+
+
