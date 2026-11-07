@@ -228,3 +228,16 @@ class CommentCreate(BaseModel):
     parent_id: int | None = None
 
 
+class CommentOut(ORM):
+    id: int
+    post_id: int
+    parent_id: int | None
+    depth: int
+    body: str
+    score: int
+    created_at: datetime
+    is_deleted: bool
+    author: UserBrief | None
+    my_vote: int = 0
+
+
