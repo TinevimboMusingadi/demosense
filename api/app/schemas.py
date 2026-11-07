@@ -361,3 +361,8 @@ class CountyStat(BaseModel):
     top_tag: str | None = None
 
 
+class TrendPoint(BaseModel):
+    week: date
+    counts: dict[str, int]
+
+
