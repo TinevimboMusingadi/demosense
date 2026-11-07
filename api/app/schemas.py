@@ -342,3 +342,11 @@ class EventOut(ORM):
 # ---------------------------------------------------------------- dashboard / alerts / AI
 
 
+class Kpi(BaseModel):
+    key: str
+    label: str
+    value: float
+    previous: float | None = None
+    unit: str = ""
+
+
