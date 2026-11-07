@@ -255,3 +255,11 @@ class VoteOut(BaseModel):
 # ---------------------------------------------------------------- surveys
 
 
+class SurveyQuestionOut(ORM):
+    id: int
+    position: int
+    kind: str
+    prompt: str
+    options: list[str]
+
+
