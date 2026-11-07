@@ -350,3 +350,14 @@ class Kpi(BaseModel):
     unit: str = ""
 
 
+class CountyStat(BaseModel):
+    fips: str
+    name: str
+    posts: int
+    condition_reports: int
+    high_severity: int
+    opposition: int
+    members: int
+    top_tag: str | None = None
+
+
