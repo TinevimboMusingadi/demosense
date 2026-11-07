@@ -327,3 +327,18 @@ class EventIn(BaseModel):
     is_virtual: bool = False
 
 
+class EventOut(ORM):
+    id: int
+    title: str
+    description: str
+    kind: str
+    starts_at: datetime
+    ends_at: datetime | None
+    location: str
+    is_virtual: bool
+    community: CommunityOut
+
+
+# ---------------------------------------------------------------- dashboard / alerts / AI
+
+
