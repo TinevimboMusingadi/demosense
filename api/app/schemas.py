@@ -308,3 +308,11 @@ class ClubHealthOut(ORM):
     notes: str
 
 
+class ClubHealthRow(BaseModel):
+    community: CommunityOut
+    latest: ClubHealthOut | None
+    membership_change: int | None
+    status: Literal["healthy", "watch", "at_risk", "no_report"]
+    history: list[ClubHealthOut] = []
+
+
