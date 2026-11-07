@@ -223,3 +223,8 @@ class FeedOut(BaseModel):
 # ---------------------------------------------------------------- comments & votes
 
 
+class CommentCreate(BaseModel):
+    body: str = Field(min_length=1, max_length=10000)
+    parent_id: int | None = None
+
+
