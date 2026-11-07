@@ -271,3 +271,14 @@ class QuestionResult(BaseModel):
     by_county: dict[str, dict[str, int]] = {}
 
 
+class SurveyOut(BaseModel):
+    id: int
+    post: PostOut
+    closes_at: datetime | None
+    response_count: int
+    questions: list[SurveyQuestionOut]
+    my_answers: dict[str, Any] | None = None
+    results: list[QuestionResult] | None = None
+    is_open: bool
+
+
