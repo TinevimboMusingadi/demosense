@@ -316,3 +316,14 @@ class ClubHealthRow(BaseModel):
     history: list[ClubHealthOut] = []
 
 
+class EventIn(BaseModel):
+    community_slug: str
+    title: str = Field(min_length=3, max_length=200)
+    description: str = Field(default="", max_length=4000)
+    kind: Literal["meeting", "canvass", "phonebank", "fundraiser", "townhall", "training"] = "meeting"
+    starts_at: datetime
+    ends_at: datetime | None = None
+    location: str = Field(default="", max_length=200)
+    is_virtual: bool = False
+
+
