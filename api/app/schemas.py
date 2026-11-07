@@ -289,3 +289,8 @@ class SurveyResponseIn(BaseModel):
 # ---------------------------------------------------------------- club health / events
 
 
+class ClubHealthIn(ClubHealthFields):
+    community_slug: str
+    notes: str = Field(default="", max_length=4000)
+
+
