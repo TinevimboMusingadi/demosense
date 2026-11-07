@@ -247,3 +247,11 @@ class VoteIn(BaseModel):
     value: Literal[-1, 0, 1]
 
 
+class VoteOut(BaseModel):
+    score: int
+    my_vote: int
+
+
+# ---------------------------------------------------------------- surveys
+
+
