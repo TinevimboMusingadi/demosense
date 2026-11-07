@@ -241,3 +241,9 @@ class CommentOut(ORM):
     my_vote: int = 0
 
 
+class VoteIn(BaseModel):
+    post_id: int | None = None
+    comment_id: int | None = None
+    value: Literal[-1, 0, 1]
+
+
