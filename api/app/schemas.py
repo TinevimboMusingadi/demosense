@@ -263,3 +263,11 @@ class SurveyQuestionOut(ORM):
     options: list[str]
 
 
+class QuestionResult(BaseModel):
+    question_id: int
+    counts: dict[str, int] = {}
+    average: float | None = None
+    text_samples: list[str] = []
+    by_county: dict[str, dict[str, int]] = {}
+
+
