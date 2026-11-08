@@ -366,3 +366,16 @@ class TrendPoint(BaseModel):
     counts: dict[str, int]
 
 
+class AlertOut(ORM):
+    id: int
+    kind: str
+    severity: str
+    title: str
+    detail: str
+    issue_tag: str | None
+    post_id: int | None
+    acknowledged: bool
+    created_at: datetime
+    county: CountyOut | None
+
+
