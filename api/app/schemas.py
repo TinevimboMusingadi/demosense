@@ -400,3 +400,9 @@ class SummaryOut(ORM):
 # ---------------------------------------------------------------- help
 
 
+class TicketIn(BaseModel):
+    subject: str = Field(min_length=4, max_length=200)
+    body: str = Field(min_length=4, max_length=8000)
+    category: Literal["general", "account", "technical", "data", "abuse", "feature"] = "general"
+
+
