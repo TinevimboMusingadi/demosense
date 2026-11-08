@@ -411,3 +411,15 @@ class TicketUpdate(BaseModel):
     resolution: str | None = Field(default=None, max_length=8000)
 
 
+class TicketOut(ORM):
+    id: int
+    subject: str
+    body: str
+    category: str
+    status: str
+    resolution: str
+    created_at: datetime
+    updated_at: datetime
+    user: UserBrief
+
+
