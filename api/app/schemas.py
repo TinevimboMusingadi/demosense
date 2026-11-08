@@ -384,3 +384,19 @@ class SummaryRequest(BaseModel):
     days: int = Field(default=7, ge=1, le=90)
 
 
+class SummaryOut(ORM):
+    id: int
+    scope: str
+    days: int
+    status: str
+    summary: str
+    stats: dict[str, Any]
+    keywords: list[Any]
+    model: str
+    post_count: int
+    created_at: datetime
+
+
+# ---------------------------------------------------------------- help
+
+
