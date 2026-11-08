@@ -379,3 +379,8 @@ class AlertOut(ORM):
     county: CountyOut | None
 
 
+class SummaryRequest(BaseModel):
+    scope: str = Field(pattern=r"^(state|county|community|tag):[\w&\- ]+$")
+    days: int = Field(default=7, ge=1, le=90)
+
+
