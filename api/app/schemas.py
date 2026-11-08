@@ -423,3 +423,8 @@ class TicketOut(ORM):
     user: UserBrief
 
 
+class UploadIn(BaseModel):
+    filename: str = Field(max_length=200)
+    content_type: str = Field(pattern=r"^(image/(png|jpeg|webp|gif)|application/pdf|video/mp4)$")
+
+
