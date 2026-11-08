@@ -406,3 +406,8 @@ class TicketIn(BaseModel):
     category: Literal["general", "account", "technical", "data", "abuse", "feature"] = "general"
 
 
+class TicketUpdate(BaseModel):
+    status: Literal["OPEN", "IN_PROGRESS", "RESOLVED"] | None = None
+    resolution: str | None = Field(default=None, max_length=8000)
+
+
