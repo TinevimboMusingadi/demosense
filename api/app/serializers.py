@@ -48,3 +48,45 @@ def user_out(u: User, include_email: bool = False) -> UserOut:
     )
 
 
+async def posts_out(db: AsyncSession, posts: Sequence[Post], viewer: User | None) -> list[PostOut]:
+    ids = [p.id for p in posts]
+    votes: dict[int, int] = {}
+    if viewer and ids:
+        rows = await db.execute(
+            select(Vote.post_id, Vote.value).where(Vote.user_id == viewer.id, Vote.post_id.in_(ids))
+        )
+        votes = {pid: v for pid, v in rows.all()}
+    survey_ids: dict[int, int] = {}
+    survey_post_ids = [p.id for p in posts if p.type == PostType.SURVEY]
+    if survey_post_ids:
+        rows = await db.execute(select(Survey.post_id, Survey.id).where(Survey.post_id.in_(survey_post_ids)))
+        survey_ids = {pid: sid for pid, sid in rows.all()}
+
+    out = []
+    for p in posts:
+        show_author = not p.anonymous or (viewer is not None and viewer.id == p.author_id)
+        out.append(
+            PostOut(
+                id=p.id,
+                type=p.type,
+                title=p.title,
+                body=p.body,
+                issue_tags=p.issue_tags or [],
+                structured=p.structured or {},
+                status=p.status,
+                score=p.score,
+                upvotes=p.upvotes,
+                downvotes=p.downvotes,
+                comment_count=p.comment_count,
+                created_at=p.created_at,
+                anonymous=p.anonymous,
+                author=UserBrief.model_validate(p.author) if show_author else None,
+                community=community_out(p.community),
+                county=CountyOut.model_validate(p.county) if p.county else None,
+                my_vote=votes.get(p.id, 0),
+                survey_id=survey_ids.get(p.id),
+            )
+        )
+    return out
+
+
