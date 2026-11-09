@@ -49,3 +49,28 @@ async def _load_user(db: DB, user_id: int) -> User:
 
 
 @router.post("/register", response_model=UserOut, status_code=201)
+async def register(data: RegisterIn, request: Request, response: Response, db: DB):
+    email = data.email.lower()
+    if await db.scalar(select(User.id).where(User.email == email)):
+        raise HTTPException(status.HTTP_409_CONFLICT, "An account with that email already exists")
+    county = None
+    if data.county_fips:
+        county = await db.scalar(select(County).where(County.fips == data.county_fips))
+    user = User(
+        email=email,
+        name=data.name.strip(),
+        password_hash=hash_password(data.password),
+        county_id=county.id if county else None,
+        state_id=county.state_id if county else None,
+        avatar_color=random.choice(AVATAR_COLORS),
+        expertise=[],
+    )
+    db.add(user)
+    await db.flush()
+    await _issue(db, response, user)
+    await audit(db, request, user, "auth.register", f"user:{user.id}")
+    await db.commit()
+    return user_out(await _load_user(db, user.id), include_email=True)
+
+
+@router.post("/login", response_model=UserOut)
