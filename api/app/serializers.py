@@ -90,3 +90,26 @@ async def posts_out(db: AsyncSession, posts: Sequence[Post], viewer: User | None
     return out
 
 
+async def comments_out(db: AsyncSession, comments: Sequence[Comment], viewer: User | None) -> list[CommentOut]:
+    ids = [c.id for c in comments]
+    votes: dict[int, int] = {}
+    if viewer and ids:
+        rows = await db.execute(
+            select(Vote.comment_id, Vote.value).where(Vote.user_id == viewer.id, Vote.comment_id.in_(ids))
+        )
+        votes = {cid: v for cid, v in rows.all()}
+    return [
+        CommentOut(
+            id=c.id,
+            post_id=c.post_id,
+            parent_id=c.parent_id,
+            depth=c.depth,
+            body="[deleted]" if c.is_deleted else c.body,
+            score=c.score,
+            created_at=c.created_at,
+            is_deleted=c.is_deleted,
+            author=None if c.is_deleted else UserBrief.model_validate(c.author),
+            my_vote=votes.get(c.id, 0),
+        )
+        for c in comments
+    ]
