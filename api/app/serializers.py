@@ -30,3 +30,21 @@ def community_out(c: Community) -> CommunityOut:
     )
 
 
+def user_out(u: User, include_email: bool = False) -> UserOut:
+    return UserOut(
+        id=u.id,
+        name=u.name,
+        role=u.role,
+        title=u.title,
+        avatar_color=u.avatar_color,
+        karma=u.karma,
+        email=u.email if include_email else None,
+        bio=u.bio,
+        expertise=u.expertise or [],
+        availability=u.availability,
+        county=CountyOut.model_validate(u.county) if u.county else None,
+        home_community_slug=u.home_community.slug if u.home_community else None,
+        created_at=u.created_at,
+    )
+
+
