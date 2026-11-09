@@ -124,3 +124,8 @@ async def logout(request: Request, response: Response, db: DB):
 
 
 @router.get("/me", response_model=UserOut)
+async def me(user: CurrentUser, db: DB):
+    return user_out(await _load_user(db, user.id), include_email=True)
+
+
+@router.patch("/me", response_model=UserOut)
