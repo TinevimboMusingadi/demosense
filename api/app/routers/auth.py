@@ -40,3 +40,12 @@ async def _issue(db: DB, response: Response, user: User, family: str | None = No
     set_auth_cookies(response, create_access_token(user.id, user.role), refresh)
 
 
+async def _load_user(db: DB, user_id: int) -> User:
+    return await db.scalar(
+        select(User)
+        .where(User.id == user_id)
+        .options(selectinload(User.county), selectinload(User.home_community))
+    )
+
+
+@router.post("/register", response_model=UserOut, status_code=201)
