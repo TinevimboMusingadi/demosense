@@ -87,3 +87,28 @@ async def login(data: LoginIn, request: Request, response: Response, db: DB):
 
 
 @router.post("/refresh", status_code=204)
+async def refresh(request: Request, response: Response, db: DB):
+    """Rotate the refresh token. Re-use of a revoked token revokes the whole family (theft detection)."""
+    raw = request.cookies.get(REFRESH_COOKIE)
+    if not raw:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "No session")
+    token = await db.scalar(select(RefreshToken).where(RefreshToken.token_hash == hash_token(raw)))
+    if token is None or token.expires_at < datetime.now(UTC):
+        clear_auth_cookies(response)
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Session expired")
+    if token.revoked:
+        await db.execute(update(RefreshToken).where(RefreshToken.family == token.family).values(revoked=True))
+        await audit(db, request, None, "auth.refresh_reuse", f"user:{token.user_id}")
+        await db.commit()
+        clear_auth_cookies(response)
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Session revoked")
+    user = await db.get(User, token.user_id)
+    if not user or not user.is_active:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Account disabled")
+    token.revoked = True
+    await _issue(db, response, user, family=token.family)
+    await db.commit()
+    return None
+
+
+@router.post("/logout", status_code=204)
