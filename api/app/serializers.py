@@ -16,3 +16,17 @@ POST_LOAD = (
 )
 
 
+def community_out(c: Community) -> CommunityOut:
+    return CommunityOut(
+        id=c.id,
+        slug=c.slug,
+        name=c.name,
+        kind=c.kind,
+        description=c.description,
+        color=c.color,
+        member_count=c.member_count,
+        parent_slug=c.parent.slug if c.parent else None,
+        county=CountyOut.model_validate(c.county) if c.county else None,
+    )
+
+
