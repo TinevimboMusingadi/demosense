@@ -74,3 +74,16 @@ async def register(data: RegisterIn, request: Request, response: Response, db: D
 
 
 @router.post("/login", response_model=UserOut)
+async def login(data: LoginIn, request: Request, response: Response, db: DB):
+    user = await db.scalar(select(User).where(User.email == data.email.lower()))
+    if not user or not user.is_active or not verify_password(data.password, user.password_hash):
+        await audit(db, request, None, "auth.login_failed", data.email.lower())
+        await db.commit()
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong email or password")
+    await _issue(db, response, user)
+    await audit(db, request, user, "auth.login", f"user:{user.id}")
+    await db.commit()
+    return user_out(await _load_user(db, user.id), include_email=True)
+
+
+@router.post("/refresh", status_code=204)
