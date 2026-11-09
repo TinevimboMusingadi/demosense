@@ -27,3 +27,16 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 AVATAR_COLORS = ["#0015BC", "#D22030", "#0A1A4F", "#4D8DFF", "#8B1E3F", "#3A57E8", "#B22234"]
 
 
+async def _issue(db: DB, response: Response, user: User, family: str | None = None) -> None:
+    refresh = new_refresh_token()
+    db.add(
+        RefreshToken(
+            user_id=user.id,
+            token_hash=hash_token(refresh),
+            family=family or secrets.token_hex(16),
+            expires_at=datetime.now(UTC) + timedelta(days=settings.refresh_token_days),
+        )
+    )
+    set_auth_cookies(response, create_access_token(user.id, user.role), refresh)
+
+
