@@ -428,3 +428,6 @@ class UploadIn(BaseModel):
     content_type: str = Field(pattern=r"^(image/(png|jpeg|webp|gif)|application/pdf|video/mp4)$")
 
 
+class UploadOut(BaseModel):
+    upload_url: str
+    public_url: str
