@@ -112,3 +112,15 @@ async def refresh(request: Request, response: Response, db: DB):
 
 
 @router.post("/logout", status_code=204)
+async def logout(request: Request, response: Response, db: DB):
+    raw = request.cookies.get(REFRESH_COOKIE)
+    if raw:
+        token = await db.scalar(select(RefreshToken).where(RefreshToken.token_hash == hash_token(raw)))
+        if token:
+            await db.execute(update(RefreshToken).where(RefreshToken.family == token.family).values(revoked=True))
+            await db.commit()
+    clear_auth_cookies(response)
+    return None
+
+
+@router.get("/me", response_model=UserOut)
