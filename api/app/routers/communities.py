@@ -72,3 +72,15 @@ async def get_community(slug: str, db: DB, user: OptionalUser):
 
 
 @router.post("/{slug}/join", status_code=204)
+async def join(slug: str, user: CurrentUser, db: DB):
+    c = await db.scalar(select(Community).where(Community.slug == slug))
+    if not c:
+        raise HTTPException(404, "Community not found")
+    exists = await db.get(Membership, (user.id, c.id))
+    if not exists:
+        db.add(Membership(user_id=user.id, community_id=c.id))
+        c.member_count += 1
+        await db.commit()
+
+
+@router.post("/{slug}/leave", status_code=204)
