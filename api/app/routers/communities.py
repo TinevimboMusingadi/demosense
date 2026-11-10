@@ -42,3 +42,33 @@ async def my_communities(user: CurrentUser, db: DB):
 
 
 @router.get("/{slug}", response_model=CommunityDetail)
+async def get_community(slug: str, db: DB, user: OptionalUser):
+    c = await db.scalar(select(Community).where(Community.slug == slug).options(*LOAD))
+    if not c:
+        raise HTTPException(404, "Community not found")
+    children = (
+        await db.scalars(select(Community).where(Community.parent_id == c.id).options(*LOAD).order_by(Community.name))
+    ).all()
+    post_count = await db.scalar(
+        select(func.count()).select_from(Post).where(Post.community_id == c.id, Post.is_deleted.is_(False))
+    )
+    is_member = False
+    can_manage = False
+    if user:
+        is_member = bool(
+            await db.scalar(
+                select(Membership.user_id).where(Membership.user_id == user.id, Membership.community_id == c.id)
+            )
+        )
+        can_manage = await can_manage_community(db, user, c)
+    base = community_out(c).model_dump()
+    return CommunityDetail(
+        **base,
+        post_count=post_count or 0,
+        is_member=is_member,
+        can_manage=can_manage,
+        children=[community_out(ch) for ch in children],
+    )
+
+
+@router.post("/{slug}/join", status_code=204)
