@@ -131,3 +131,96 @@ async def get_post(post_id: int, db: DB, user: OptionalUser):
 
 
 @router.post("", response_model=PostOut, status_code=201)
+async def create_post(data: PostCreate, request: Request, db: DB, user: CurrentUser):
+    community = await db.scalar(select(Community).where(Community.slug == data.community_slug))
+    if not community:
+        raise HTTPException(404, "Community not found")
+
+    min_role = POST_TYPE_MIN_ROLE.get(data.type)
+    if min_role and not has_role(user, min_role):
+        is_officer_here = await can_manage_community(db, user, community)
+        # Club officers may file club-level types in their own club even if their global role is MEMBER.
+        if not (is_officer_here and min_role == Role.CLUB_OFFICER):
+            raise HTTPException(403, f"{data.type.value.replace('_', ' ').title()} posts need {min_role.value} role")
+
+    schema = STRUCTURED_SCHEMAS[data.type]
+    structured: dict = {}
+    if schema is not None:
+        try:
+            structured = schema.model_validate(data.structured).model_dump(mode="json")
+        except ValidationError as e:
+            raise HTTPException(422, e.errors(include_url=False, include_context=False)) from e
+
+    county_id = community.county_id
+    if data.county_fips:
+        county_id = await db.scalar(select(County.id).where(County.fips == data.county_fips))
+        if county_id is None:
+            raise HTTPException(400, "Unknown county")
+    elif county_id is None:
+        county_id = user.county_id
+
+    if data.type == PostType.CLUB_HEALTH:
+        if community.kind != "CLUB":
+            raise HTTPException(400, "Club health reports are filed in a club community")
+        if not await can_manage_community(db, user, community):
+            raise HTTPException(403, "Only officers of this club (or county/state leaders) can file its health report")
+
+    survey_def = structured.pop("questions", None) if data.type == PostType.SURVEY else None
+    now = datetime.now(UTC)
+    post = Post(
+        community_id=community.id,
+        author_id=user.id,
+        type=data.type.value,
+        title=data.title.strip(),
+        body=data.body,
+        issue_tags=data.issue_tags,
+        county_id=county_id,
+        structured=structured,
+        anonymous=data.anonymous and data.type == PostType.IMPACT_STORY,
+        status=PostStatus.OPEN.value if data.type == PostType.RFI else None,
+        upvotes=1,
+        score=1,
+        hot_rank=hot(1, now),
+        created_at=now,
+    )
+    db.add(post)
+    await db.flush()
+    db.add(Vote(user_id=user.id, post_id=post.id, value=1))
+
+    if survey_def is not None:
+        survey = Survey(post_id=post.id, closes_at=structured.get("closes_at"))
+        db.add(survey)
+        await db.flush()
+        for i, q in enumerate(survey_def):
+            db.add(SurveyQuestion(survey_id=survey.id, position=i, kind=q["kind"], prompt=q["prompt"],
+                                  options=q.get("options", [])))
+
+    if data.type == PostType.CLUB_HEALTH:
+        month = datetime.fromisoformat(structured["month"]).date().replace(day=1)
+        existing = await db.scalar(
+            select(ClubHealthReport).where(ClubHealthReport.community_id == community.id,
+                                           ClubHealthReport.month == month)
+        )
+        fields = {k: structured[k] for k in structured if k != "month"}
+        if existing:
+            for k, v in fields.items():
+                setattr(existing, k, v)
+            existing.notes = data.body
+        else:
+            db.add(ClubHealthReport(community_id=community.id, month=month, notes=data.body,
+                                    submitted_by=user.id, **fields))
+
+    if data.type == PostType.CONDITION_REPORT and structured.get("severity") == "critical":
+        db.add(Alert(
+            kind="severity", severity="CRITICAL", title=f"Critical report: {post.title[:200]}",
+            detail=f"Filed in d/{community.slug}", dedupe_key=f"severity:post:{post.id}",
+            county_id=county_id, community_id=community.id, post_id=post.id,
+            issue_tag=data.issue_tags[0] if data.issue_tags else None,
+        ))
+
+    await audit(db, request, user, "post.create", f"post:{post.id}", type=data.type.value)
+    await db.commit()
+    return await get_post(post.id, db, user)
+
+
+@router.patch("/{post_id}", response_model=PostOut)
