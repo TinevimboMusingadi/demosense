@@ -28,3 +28,9 @@ router = APIRouter(prefix="/posts", tags=["posts"])
 TOP_WINDOWS = {"day": 1, "week": 7, "month": 30, "year": 365}
 
 
+async def community_subtree_ids(db: AsyncSession, root_id: int) -> list[int]:
+    tree = select(Community.id).where(Community.id == root_id).cte("tree", recursive=True)
+    tree = tree.union_all(select(Community.id).where(Community.parent_id == tree.c.id))
+    return list((await db.scalars(select(tree.c.id))).all())
+
+
