@@ -224,3 +224,22 @@ async def create_post(data: PostCreate, request: Request, db: DB, user: CurrentU
 
 
 @router.patch("/{post_id}", response_model=PostOut)
+async def update_post(post_id: int, data: PostUpdate, request: Request, db: DB, user: CurrentUser):
+    post = await db.scalar(select(Post).where(Post.id == post_id).options(*POST_LOAD))
+    if not post or post.is_deleted:
+        raise HTTPException(404, "Post not found")
+    is_author = post.author_id == user.id
+    if not (is_author or await can_manage_community(db, user, post.community)):
+        raise HTTPException(403, "Not allowed")
+    if data.body is not None:
+        if not is_author:
+            raise HTTPException(403, "Only the author can edit the text")
+        post.body = data.body
+    if data.status is not None:
+        post.status = data.status
+    await audit(db, request, user, "post.update", f"post:{post.id}", **data.model_dump(exclude_unset=True))
+    await db.commit()
+    return await get_post(post.id, db, user)
+
+
+@router.delete("/{post_id}", status_code=204)
