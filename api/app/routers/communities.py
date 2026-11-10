@@ -28,3 +28,17 @@ async def list_communities(db: DB, kind: str | None = None, parent: str | None =
 
 
 @router.get("/mine", response_model=list[CommunityOut])
+async def my_communities(user: CurrentUser, db: DB):
+    rows = (
+        await db.scalars(
+            select(Community)
+            .join(Membership, Membership.community_id == Community.id)
+            .where(Membership.user_id == user.id)
+            .options(*LOAD)
+            .order_by(Community.name)
+        )
+    ).all()
+    return [community_out(c) for c in rows]
+
+
+@router.get("/{slug}", response_model=CommunityDetail)
