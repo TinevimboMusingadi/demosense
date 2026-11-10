@@ -84,3 +84,12 @@ async def join(slug: str, user: CurrentUser, db: DB):
 
 
 @router.post("/{slug}/leave", status_code=204)
+async def leave(slug: str, user: CurrentUser, db: DB):
+    c = await db.scalar(select(Community).where(Community.slug == slug))
+    if not c:
+        raise HTTPException(404, "Community not found")
+    m = await db.get(Membership, (user.id, c.id))
+    if m:
+        await db.delete(m)
+        c.member_count = max(0, c.member_count - 1)
+        await db.commit()
