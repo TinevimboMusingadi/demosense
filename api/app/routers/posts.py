@@ -85,3 +85,41 @@ async def apply_filters(
 
 
 @router.get("", response_model=FeedOut)
+async def feed(
+    db: DB,
+    user: OptionalUser,
+    sort: Literal["hot", "new", "top"] = "hot",
+    t: Literal["day", "week", "month", "year", "all"] = "week",
+    type: str | None = None,
+    tag: str | None = None,
+    county: str | None = None,
+    community: str | None = None,
+    district: int | None = None,
+    q: str | None = None,
+    author: int | None = None,
+    medium: str | None = None,
+    audience: str | None = None,
+    category: str | None = None,
+    severity: str | None = None,
+    cursor: str | None = None,
+    limit: int = Query(default=25, ge=1, le=100),
+):
+    offset = int(cursor) if cursor and cursor.isdigit() else 0
+    since = None
+    if sort == "top" and t != "all":
+        since = datetime.now(UTC) - timedelta(days=TOP_WINDOWS[t])
+    stmt = await apply_filters(
+        db, select(Post), type=type, tag=tag, county=county, community=community, district=district, q=q,
+        author=author, medium=medium, audience=audience, category=category, severity=severity, since=since,
+    )
+    order = {
+        "hot": (Post.hot_rank.desc(), Post.id.desc()),
+        "new": (Post.created_at.desc(), Post.id.desc()),
+        "top": (Post.score.desc(), Post.created_at.desc()),
+    }[sort]
+    rows = (await db.scalars(stmt.options(*POST_LOAD).order_by(*order).offset(offset).limit(limit + 1))).all()
+    next_cursor = str(offset + limit) if len(rows) > limit else None
+    return FeedOut(items=await posts_out(db, rows[:limit], user), next_cursor=next_cursor)
+
+
+@router.get("/{post_id}", response_model=PostOut)
