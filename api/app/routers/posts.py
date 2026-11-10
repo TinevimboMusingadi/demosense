@@ -243,3 +243,12 @@ async def update_post(post_id: int, data: PostUpdate, request: Request, db: DB, 
 
 
 @router.delete("/{post_id}", status_code=204)
+async def delete_post(post_id: int, request: Request, db: DB, user: CurrentUser):
+    post = await db.scalar(select(Post).where(Post.id == post_id).options(*POST_LOAD))
+    if not post or post.is_deleted:
+        raise HTTPException(404, "Post not found")
+    if post.author_id != user.id and not await can_manage_community(db, user, post.community):
+        raise HTTPException(403, "Not allowed")
+    post.is_deleted = True
+    await audit(db, request, user, "post.delete", f"post:{post.id}")
+    await db.commit()
