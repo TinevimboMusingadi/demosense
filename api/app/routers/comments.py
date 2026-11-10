@@ -54,3 +54,15 @@ async def create_comment(post_id: int, data: CommentCreate, request: Request, db
 
 
 @router.delete("/comments/{comment_id}", status_code=204)
+async def delete_comment(comment_id: int, request: Request, db: DB, user: CurrentUser):
+    comment = await db.get(Comment, comment_id)
+    if not comment or comment.is_deleted:
+        raise HTTPException(404, "Comment not found")
+    if comment.author_id != user.id:
+        post = await db.get(Post, comment.post_id)
+        community = await db.get(Community, post.community_id)
+        if not await can_manage_community(db, user, community):
+            raise HTTPException(403, "Not allowed")
+    comment.is_deleted = True
+    await audit(db, request, user, "comment.delete", f"comment:{comment.id}")
+    await db.commit()
