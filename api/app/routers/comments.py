@@ -13,3 +13,14 @@ MAX_DEPTH = 8
 
 
 @router.get("/posts/{post_id}/comments", response_model=list[CommentOut])
+async def list_comments(post_id: int, db: DB, user: OptionalUser):
+    rows = (
+        await db.scalars(
+            select(Comment).where(Comment.post_id == post_id).options(selectinload(Comment.author))
+            .order_by(Comment.path)
+        )
+    ).all()
+    return await comments_out(db, rows, user)
+
+
+@router.post("/posts/{post_id}/comments", response_model=CommentOut, status_code=201)
