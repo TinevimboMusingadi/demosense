@@ -129,3 +129,17 @@ async def me(user: CurrentUser, db: DB):
 
 
 @router.patch("/me", response_model=UserOut)
+async def update_me(data: ProfileUpdate, user: CurrentUser, db: DB):
+    fields = data.model_dump(exclude_unset=True)
+    fips = fields.pop("county_fips", None)
+    if "expertise" in fields:
+        fields["expertise"] = [e.strip()[:60] for e in fields["expertise"] if e.strip()]
+    for k, v in fields.items():
+        setattr(user, k, v)
+    if fips:
+        county = await db.scalar(select(County).where(County.fips == fips))
+        if county is None:
+            raise HTTPException(400, "Unknown county")
+        user.county_id, user.state_id = county.id, county.state_id
+    await db.commit()
+    return user_out(await _load_user(db, user.id), include_email=True)
