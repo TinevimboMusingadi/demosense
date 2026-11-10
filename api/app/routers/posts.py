@@ -123,3 +123,11 @@ async def feed(
 
 
 @router.get("/{post_id}", response_model=PostOut)
+async def get_post(post_id: int, db: DB, user: OptionalUser):
+    post = await db.scalar(select(Post).where(Post.id == post_id).options(*POST_LOAD))
+    if not post or post.is_deleted:
+        raise HTTPException(404, "Post not found")
+    return (await posts_out(db, [post], user))[0]
+
+
+@router.post("", response_model=PostOut, status_code=201)
