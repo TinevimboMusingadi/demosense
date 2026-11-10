@@ -13,3 +13,18 @@ LOAD = (selectinload(Community.parent), selectinload(Community.county))
 
 
 @router.get("", response_model=list[CommunityOut])
+async def list_communities(db: DB, kind: str | None = None, parent: str | None = None, q: str | None = None,
+                           limit: int = 200):
+    stmt = select(Community).options(*LOAD).order_by(Community.kind, Community.name).limit(min(limit, 500))
+    if kind:
+        stmt = stmt.where(Community.kind == kind.upper())
+    if parent:
+        parent_id = await db.scalar(select(Community.id).where(Community.slug == parent))
+        stmt = stmt.where(Community.parent_id == parent_id)
+    if q:
+        stmt = stmt.where(Community.name.ilike(f"%{q}%"))
+    rows = (await db.scalars(stmt)).all()
+    return [community_out(c) for c in rows]
+
+
+@router.get("/mine", response_model=list[CommunityOut])
