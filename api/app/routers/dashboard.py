@@ -33,3 +33,64 @@ def _scoped(stmt, county_ids):
 
 
 @router.get("/kpis", response_model=list[Kpi])
+async def kpis(db: DB, user: CurrentUser, state: str | None = "CA", county: str | None = None, days: int = 30):
+    cids = await _county_ids(db, state, county)
+    now = datetime.now(UTC)
+    cur_start, prev_start = now - timedelta(days=days), now - timedelta(days=2 * days)
+
+    async def count(where, start, end):
+        stmt = _scoped(select(func.count()).select_from(Post), cids).where(
+            Post.created_at >= start, Post.created_at < end, *where)
+        return await db.scalar(stmt) or 0
+
+    out = []
+    specs = [
+        ("posts", "Reports & posts", ()),
+        ("conditions", "Condition reports", (Post.type == PostType.CONDITION_REPORT,)),
+        ("stories", "Impact stories", (Post.type == PostType.IMPACT_STORY,)),
+        ("opposition", "Opposition sightings", (Post.type == PostType.OPPOSITION,)),
+    ]
+    for key, label, where in specs:
+        out.append(Kpi(key=key, label=label, value=await count(where, cur_start, now),
+                       previous=await count(where, prev_start, cur_start)))
+
+    open_rfis = await db.scalar(_scoped(select(func.count()).select_from(Post), cids).where(
+        Post.type == PostType.RFI, Post.status == "OPEN"))
+    out.append(Kpi(key="open_rfis", label="Open requests for info", value=open_rfis or 0))
+
+    member_stmt = select(func.count()).select_from(User).where(User.is_active.is_(True))
+    if cids is not None:
+        member_stmt = member_stmt.where(User.county_id.in_(cids))
+    out.append(Kpi(key="members", label="Members on DemoSense", value=await db.scalar(member_stmt) or 0))
+
+    # Club health totals for the latest complete month vs the one before.
+    club_stmt = select(Community.id).where(Community.kind == "CLUB")
+    if cids is not None:
+        club_stmt = club_stmt.where(Community.county_id.in_(cids))
+    club_ids = (await db.scalars(club_stmt)).all()
+    if club_ids:
+        months = (await db.scalars(
+            select(ClubHealthReport.month).where(ClubHealthReport.community_id.in_(club_ids))
+            .distinct().order_by(ClubHealthReport.month.desc()).limit(2))).all()
+
+        async def month_totals(m: date | None):
+            if m is None:
+                return None, None, None
+            row = (await db.execute(
+                select(func.sum(ClubHealthReport.volunteer_hours), func.sum(ClubHealthReport.funds_raised),
+                       func.count()).where(ClubHealthReport.community_id.in_(club_ids),
+                                           ClubHealthReport.month == m))).one()
+            return row
+
+        cur = await month_totals(months[0] if months else None)
+        prev = await month_totals(months[1] if len(months) > 1 else None)
+        out.append(Kpi(key="volunteer_hours", label="Volunteer hours (month)", value=cur[0] or 0,
+                       previous=prev[0]))
+        out.append(Kpi(key="funds", label="Club funds raised (month)", value=cur[1] or 0, previous=prev[1],
+                       unit="$"))
+        out.append(Kpi(key="reporting_clubs", label="Clubs reporting", value=cur[2] or 0,
+                       previous=len(club_ids)))
+    return out
+
+
+@router.get("/counties", response_model=list[CountyStat])
