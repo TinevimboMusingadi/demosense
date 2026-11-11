@@ -119,3 +119,39 @@ async def get_survey(survey_id: int, db: DB, user: OptionalUser):
 
 
 @router.post("/{survey_id}/responses", response_model=SurveyOut, status_code=201)
+async def respond(survey_id: int, data: SurveyResponseIn, request: Request, db: DB, user: CurrentUser):
+    s = await _load(db, survey_id)
+    if not _is_open(s):
+        raise HTTPException(400, "This survey is closed")
+    if await db.scalar(select(SurveyResponse.id).where(SurveyResponse.survey_id == s.id,
+                                                       SurveyResponse.user_id == user.id)):
+        raise HTTPException(409, "You already answered this survey")
+    clean: dict = {}
+    for q in s.questions:
+        val = data.answers.get(str(q.id))
+        if val in (None, "", []):
+            continue
+        if q.kind == "single":
+            if val not in q.options:
+                raise HTTPException(422, f"Invalid choice for: {q.prompt}")
+        elif q.kind == "multi":
+            if not isinstance(val, list) or any(v not in q.options for v in val):
+                raise HTTPException(422, f"Invalid choices for: {q.prompt}")
+        elif q.kind == "scale":
+            try:
+                n = int(val)
+            except (TypeError, ValueError) as e:
+                raise HTTPException(422, f"Scale answer must be 1–5: {q.prompt}") from e
+            if not 1 <= n <= 5:
+                raise HTTPException(422, f"Scale answer must be 1–5: {q.prompt}")
+            val = n
+        else:
+            val = str(val)[:4000]
+        clean[str(q.id)] = val
+    if not clean:
+        raise HTTPException(422, "Answer at least one question")
+    db.add(SurveyResponse(survey_id=s.id, user_id=user.id, county_id=user.county_id, answers=clean))
+    s.response_count += 1
+    await audit(db, request, user, "survey.respond", f"survey:{s.id}")
+    await db.commit()
+    return await get_survey(survey_id, db, user)
