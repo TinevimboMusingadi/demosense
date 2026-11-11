@@ -125,3 +125,23 @@ async def county_stats(db: DB, user: CurrentUser, state: str = "CA", days: int =
 
 
 @router.get("/trends", response_model=list[TrendPoint])
+async def trends(db: DB, user: CurrentUser, state: str | None = "CA", county: str | None = None,
+                 weeks: int = 12):
+    cids = await _county_ids(db, state, county)
+    since = datetime.now(UTC) - timedelta(weeks=weeks)
+    week = func.date_trunc("week", Post.created_at).label("week")
+    tag = func.unnest(Post.issue_tags).label("tag")
+    sub = _scoped(select(week, tag), cids).where(Post.created_at >= since).subquery()
+    rows = (await db.execute(select(sub.c.week, sub.c.tag, func.count()).group_by(sub.c.week, sub.c.tag))).all()
+    by_week: dict[date, dict[str, int]] = defaultdict(lambda: dict.fromkeys(ISSUE_TAGS, 0))
+    for w, t, n in rows:
+        by_week[w.date()][t] = n
+    start = (since - timedelta(days=since.weekday())).date()
+    points = []
+    for i in range(weeks + 1):
+        d = start + timedelta(weeks=i)
+        points.append(TrendPoint(week=d, counts=by_week.get(d, dict.fromkeys(ISSUE_TAGS, 0))))
+    return points
+
+
+@router.get("/breakdown")
