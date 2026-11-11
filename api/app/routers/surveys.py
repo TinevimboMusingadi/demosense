@@ -13,3 +13,7 @@ from app.serializers import POST_LOAD, posts_out
 router = APIRouter(prefix="/surveys", tags=["surveys"])
 
 
+def _is_open(s: Survey) -> bool:
+    return s.closes_at is None or s.closes_at > datetime.now(UTC)
+
+
