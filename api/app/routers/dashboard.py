@@ -145,3 +145,24 @@ async def trends(db: DB, user: CurrentUser, state: str | None = "CA", county: st
 
 
 @router.get("/breakdown")
+async def breakdown(db: DB, user: CurrentUser, state: str | None = "CA", county: str | None = None,
+                    days: int = 30) -> dict:
+    cids = await _county_ids(db, state, county)
+    since = datetime.now(UTC) - timedelta(days=days)
+    by_type = dict((await db.execute(
+        _scoped(select(Post.type, func.count()), cids).where(Post.created_at >= since).group_by(Post.type)
+    )).all())
+    sev = Post.structured["severity"].astext
+    by_severity = dict((await db.execute(
+        _scoped(select(sev, func.count()), cids).where(
+            Post.created_at >= since, Post.type == PostType.CONDITION_REPORT).group_by(sev)
+    )).all())
+    medium = Post.structured["medium"].astext
+    by_medium = dict((await db.execute(
+        _scoped(select(medium, func.count()), cids).where(
+            Post.created_at >= since, Post.type == PostType.OPPOSITION).group_by(medium)
+    )).all())
+    return {"by_type": by_type, "by_severity": by_severity, "by_medium": by_medium}
+
+
+@router.get("/alerts", response_model=list[AlertOut])
