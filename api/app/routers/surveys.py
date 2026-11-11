@@ -71,3 +71,30 @@ async def _load(db: DB, survey_id: int) -> Survey:
 
 
 @router.get("", response_model=list[SurveyOut])
+async def list_surveys(db: DB, user: OptionalUser, status: str = "open"):
+    stmt = (
+        select(Survey).join(Post, Post.id == Survey.post_id).where(Post.is_deleted.is_(False))
+        .options(selectinload(Survey.questions), selectinload(Survey.post).options(*POST_LOAD))
+        .order_by(Post.created_at.desc()).limit(100)
+    )
+    surveys = (await db.scalars(stmt)).all()
+    if status == "open":
+        surveys = [s for s in surveys if _is_open(s)]
+    elif status == "closed":
+        surveys = [s for s in surveys if not _is_open(s)]
+    posts = await posts_out(db, [s.post for s in surveys], user)
+    mine: set[int] = set()
+    if user and surveys:
+        mine = set((await db.scalars(select(SurveyResponse.survey_id).where(
+            SurveyResponse.user_id == user.id, SurveyResponse.survey_id.in_([s.id for s in surveys])))).all())
+    return [
+        SurveyOut(
+            id=s.id, post=p, closes_at=s.closes_at, response_count=s.response_count,
+            questions=[SurveyQuestionOut.model_validate(q) for q in s.questions],
+            my_answers={} if s.id in mine else None, is_open=_is_open(s),
+        )
+        for s, p in zip(surveys, posts, strict=True)
+    ]
+
+
+@router.get("/{survey_id}", response_model=SurveyOut)
