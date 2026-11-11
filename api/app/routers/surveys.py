@@ -17,3 +17,46 @@ def _is_open(s: Survey) -> bool:
     return s.closes_at is None or s.closes_at > datetime.now(UTC)
 
 
+async def _results(db: DB, survey: Survey) -> list[QuestionResult]:
+    rows = (
+        await db.execute(
+            select(SurveyResponse.answers, County.name)
+            .outerjoin(County, County.id == SurveyResponse.county_id)
+            .where(SurveyResponse.survey_id == survey.id)
+        )
+    ).all()
+    results = []
+    for q in survey.questions:
+        key = str(q.id)
+        counts: Counter[str] = Counter()
+        by_county: dict[str, Counter[str]] = defaultdict(Counter)
+        nums: list[float] = []
+        texts: list[str] = []
+        for answers, county_name in rows:
+            val = answers.get(key)
+            if val in (None, "", []):
+                continue
+            if q.kind == "text":
+                texts.append(str(val)[:400])
+                continue
+            values = val if isinstance(val, list) else [val]
+            for v in values:
+                counts[str(v)] += 1
+                by_county[county_name or "Unknown"][str(v)] += 1
+                if q.kind == "scale":
+                    try:
+                        nums.append(float(v))
+                    except ValueError:
+                        pass
+        results.append(
+            QuestionResult(
+                question_id=q.id,
+                counts=dict(counts),
+                average=round(sum(nums) / len(nums), 2) if nums else None,
+                text_samples=texts[-20:],
+                by_county={c: dict(v) for c, v in by_county.items()},
+            )
+        )
+    return results
+
+
