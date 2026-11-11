@@ -98,3 +98,24 @@ async def list_surveys(db: DB, user: OptionalUser, status: str = "open"):
 
 
 @router.get("/{survey_id}", response_model=SurveyOut)
+async def get_survey(survey_id: int, db: DB, user: OptionalUser):
+    s = await _load(db, survey_id)
+    mine = None
+    if user:
+        r = await db.scalar(select(SurveyResponse).where(SurveyResponse.survey_id == s.id,
+                                                         SurveyResponse.user_id == user.id))
+        mine = r.answers if r else None
+    show_results = mine is not None or not _is_open(s) or (user is not None and s.post.author_id == user.id)
+    return SurveyOut(
+        id=s.id,
+        post=(await posts_out(db, [s.post], user))[0],
+        closes_at=s.closes_at,
+        response_count=s.response_count,
+        questions=[SurveyQuestionOut.model_validate(q) for q in s.questions],
+        my_answers=mine,
+        results=await _results(db, s) if show_results else None,
+        is_open=_is_open(s),
+    )
+
+
+@router.post("/{survey_id}/responses", response_model=SurveyOut, status_code=201)
