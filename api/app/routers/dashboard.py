@@ -178,3 +178,18 @@ async def alerts(db: DB, user: CurrentUser, state: str | None = "CA", county: st
 
 
 @router.post("/alerts/{alert_id}/ack", status_code=204)
+async def acknowledge(alert_id: int, request: Request, db: DB, user: CurrentUser):
+    alert = await db.get(Alert, alert_id)
+    if not alert:
+        raise HTTPException(404, "Alert not found")
+    allowed = has_role(user, Role.STATE) or (
+        has_role(user, Role.COUNTY) and alert.county_id is not None and alert.county_id == user.county_id)
+    if not allowed:
+        raise HTTPException(403, "County or state leaders acknowledge alerts")
+    alert.acknowledged = True
+    alert.acknowledged_by = user.id
+    await audit(db, request, user, "alert.ack", f"alert:{alert.id}")
+    await db.commit()
+
+
+@router.get("/leaderboard")
