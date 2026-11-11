@@ -60,3 +60,14 @@ async def _results(db: DB, survey: Survey) -> list[QuestionResult]:
     return results
 
 
+async def _load(db: DB, survey_id: int) -> Survey:
+    s = await db.scalar(
+        select(Survey).where(Survey.id == survey_id)
+        .options(selectinload(Survey.questions), selectinload(Survey.post).options(*POST_LOAD))
+    )
+    if not s or s.post.is_deleted:
+        raise HTTPException(404, "Survey not found")
+    return s
+
+
+@router.get("", response_model=list[SurveyOut])
