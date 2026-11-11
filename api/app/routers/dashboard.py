@@ -166,3 +166,15 @@ async def breakdown(db: DB, user: CurrentUser, state: str | None = "CA", county:
 
 
 @router.get("/alerts", response_model=list[AlertOut])
+async def alerts(db: DB, user: CurrentUser, state: str | None = "CA", county: str | None = None,
+                 include_acknowledged: bool = False, limit: int = 30):
+    cids = await _county_ids(db, state, county)
+    stmt = select(Alert).options(selectinload(Alert.county)).order_by(Alert.created_at.desc()).limit(limit)
+    if cids is not None:
+        stmt = stmt.where(Alert.county_id.in_(cids))
+    if not include_acknowledged:
+        stmt = stmt.where(Alert.acknowledged.is_(False))
+    return (await db.scalars(stmt)).all()
+
+
+@router.post("/alerts/{alert_id}/ack", status_code=204)
