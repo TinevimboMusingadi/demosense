@@ -94,3 +94,34 @@ async def kpis(db: DB, user: CurrentUser, state: str | None = "CA", county: str 
 
 
 @router.get("/counties", response_model=list[CountyStat])
+async def county_stats(db: DB, user: CurrentUser, state: str = "CA", days: int = 30):
+    since = datetime.now(UTC) - timedelta(days=days)
+    counties = (await db.scalars(select(County).join(State).where(State.code == state.upper())
+                                 .order_by(County.name))).all()
+    rows = (await db.execute(
+        select(Post.county_id, Post.type, Post.structured["severity"].astext, Post.issue_tags)
+        .where(Post.is_deleted.is_(False), Post.created_at >= since,
+               Post.county_id.in_([c.id for c in counties]))
+    )).all()
+    members = dict((await db.execute(
+        select(User.county_id, func.count()).where(User.county_id.in_([c.id for c in counties]))
+        .group_by(User.county_id))).all())
+    agg: dict[int, dict] = defaultdict(lambda: {"posts": 0, "cond": 0, "high": 0, "opp": 0, "tags": Counter()})
+    for county_id, ptype, severity, tags in rows:
+        a = agg[county_id]
+        a["posts"] += 1
+        a["cond"] += ptype == PostType.CONDITION_REPORT
+        a["high"] += severity in ("high", "critical")
+        a["opp"] += ptype == PostType.OPPOSITION
+        a["tags"].update(tags or [])
+    return [
+        CountyStat(
+            fips=c.fips, name=c.name, posts=agg[c.id]["posts"], condition_reports=agg[c.id]["cond"],
+            high_severity=agg[c.id]["high"], opposition=agg[c.id]["opp"], members=members.get(c.id, 0),
+            top_tag=agg[c.id]["tags"].most_common(1)[0][0] if agg[c.id]["tags"] else None,
+        )
+        for c in counties
+    ]
+
+
+@router.get("/trends", response_model=list[TrendPoint])
