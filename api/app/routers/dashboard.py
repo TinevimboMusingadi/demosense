@@ -27,3 +27,9 @@ async def _county_ids(db: DB, state: str | None, county: str | None) -> list[int
     return None  # national
 
 
+def _scoped(stmt, county_ids):
+    stmt = stmt.where(Post.is_deleted.is_(False))
+    return stmt.where(Post.county_id.in_(county_ids)) if county_ids is not None else stmt
+
+
+@router.get("/kpis", response_model=list[Kpi])
