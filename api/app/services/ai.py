@@ -50,3 +50,35 @@ Use markdown headings (##) and short bullet points. Only state facts present in 
 something is uncertain, say so. Do not invent numbers. Anonymous stories must stay anonymous."""
 
 
+async def gather(db: AsyncSession, scope: str, days: int) -> tuple[list[Post], str]:
+    kind, _, value = scope.partition(":")
+    since = datetime.now(UTC) - timedelta(days=days)
+    stmt = (
+        select(Post)
+        .where(Post.is_deleted.is_(False), Post.created_at >= since)
+        .options(selectinload(Post.county), selectinload(Post.community))
+        .order_by(Post.score.desc())
+        .limit(400)
+    )
+    label = scope
+    if kind == "state":
+        stmt = stmt.join(County, County.id == Post.county_id).join(State).where(State.code == value.upper())
+        label = (await db.scalar(select(State.name).where(State.code == value.upper()))) or value
+    elif kind == "county":
+        stmt = stmt.join(County, County.id == Post.county_id).where(County.fips == value)
+        name = await db.scalar(select(County.name).where(County.fips == value))
+        label = f"{name} County" if name else value
+    elif kind == "community":
+        from app.routers.posts import community_subtree_ids
+
+        c = await db.scalar(select(Community).where(Community.slug == value))
+        if c is None:
+            return [], value
+        stmt = stmt.where(Post.community_id.in_(await community_subtree_ids(db, c.id)))
+        label = c.name
+    elif kind == "tag":
+        stmt = stmt.where(Post.issue_tags.any(value))
+        label = f"Issue: {value}"
+    return list((await db.scalars(stmt)).all()), label
+
+
