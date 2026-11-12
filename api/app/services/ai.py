@@ -21,3 +21,16 @@ from app.services.keywords import keyword_index
 
 log = logging.getLogger(__name__)
 
+TYPE_LABELS = {
+    "CONDITION_REPORT": "condition reports",
+    "CLUB_HEALTH": "club health reports",
+    "IMPACT_STORY": "impact stories",
+    "POSITION_PAPER": "position papers",
+    "SURVEY": "surveys",
+    "OPPOSITION": "opposition sightings",
+    "RFI": "requests for information",
+    "HOWTO": "how-to guides",
+    "COMMUNITY_KNOWLEDGE": "community knowledge posts",
+    "DISCUSSION": "discussions",
+}
+
