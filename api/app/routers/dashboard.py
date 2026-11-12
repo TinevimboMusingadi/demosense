@@ -193,3 +193,22 @@ async def acknowledge(alert_id: int, request: Request, db: DB, user: CurrentUser
 
 
 @router.get("/leaderboard")
+async def leaderboard(db: DB, user: CurrentUser, state: str | None = "CA", days: int = 30) -> list[dict]:
+    """Most active clubs by posts + members this period."""
+    cids = await _county_ids(db, state, None)
+    since = datetime.now(UTC) - timedelta(days=days)
+    stmt = (
+        select(Community.slug, Community.name, Community.color, func.count(Post.id).label("posts"))
+        .join(Post, and_(Post.community_id == Community.id, Post.created_at >= since, Post.is_deleted.is_(False)))
+        .where(Community.kind == "CLUB")
+        .group_by(Community.id).order_by(func.count(Post.id).desc()).limit(8)
+    )
+    if cids is not None:
+        stmt = stmt.where(Community.county_id.in_(cids))
+    rows = (await db.execute(stmt)).all()
+    members = dict((await db.execute(select(Membership.community_id, func.count()).group_by(
+        Membership.community_id))).all())
+    slugs = {r.slug: r for r in rows}
+    ids = dict((await db.execute(select(Community.slug, Community.id).where(Community.slug.in_(slugs)))).all())
+    return [{"slug": r.slug, "name": r.name, "color": r.color, "posts": r.posts,
+             "members": members.get(ids.get(r.slug), 0)} for r in rows]
