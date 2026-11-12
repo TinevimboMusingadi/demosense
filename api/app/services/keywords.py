@@ -26,3 +26,7 @@ def tokens(text: str) -> list[str]:
     return [t.lower().strip("'-") for t in TOKEN.findall(text) if t.lower() not in STOPWORDS]
 
 
+def bigrams(toks: list[str]) -> list[str]:
+    return [f"{a} {b}" for a, b in zip(toks, toks[1:], strict=False) if len(a) > 3 and len(b) > 3]
+
+
