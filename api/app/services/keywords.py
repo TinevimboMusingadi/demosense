@@ -22,3 +22,7 @@ STOPWORDS = set(
 TOKEN = re.compile(r"[a-zA-Z][a-zA-Z'\-]{2,}")
 
 
+def tokens(text: str) -> list[str]:
+    return [t.lower().strip("'-") for t in TOKEN.findall(text) if t.lower() not in STOPWORDS]
+
+
