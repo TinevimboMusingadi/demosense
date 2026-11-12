@@ -103,3 +103,40 @@ def compute_stats(posts: list[Post]) -> dict:
     }
 
 
+def fallback_brief(label: str, days: int, stats: dict, keywords: list[dict], posts: list[Post]) -> str:
+    if not posts:
+        return f"## Bottom line\nNo reports were filed for {label} in the last {days} days."
+    top_tags = ", ".join(f"{t} ({n})" for t, n in list(stats["by_tag"].items())[:4]) or "none"
+    top_counties = ", ".join(f"{c} ({n})" for c, n in list(stats["by_county"].items())[:4]) or "none"
+    lines = [
+        "## Bottom line",
+        f"{stats['total']} reports were filed for {label} in the last {days} days. "
+        f"Top issues: {top_tags}. Most active counties: {top_counties}.",
+        "",
+        "## What we're hearing",
+    ]
+    for t, n in list(stats["by_type"].items())[:6]:
+        lines.append(f"- **{n} {TYPE_LABELS.get(t, t.lower())}**")
+    if keywords:
+        lines.append(f"- Recurring terms: {', '.join(k['term'] for k in keywords[:10])}")
+    lines += ["", "## Needs attention"]
+    flagged = [p for p in posts if p.structured.get("severity") in ("critical", "high")][:5]
+    for p in flagged:
+        where = p.county.name if p.county else p.community.name
+        lines.append(f"- {p.title} — {where} (#{p.id}, {p.structured.get('severity')})")
+    if stats["open_rfis"]:
+        lines.append(f"- {len(stats['open_rfis'])} open requests for information: "
+                     + ", ".join(f"#{i}" for i in stats["open_rfis"][:6]))
+    if stats["voter_suppression_posts"]:
+        lines.append("- Possible voter suppression reported: "
+                     + ", ".join(f"#{i}" for i in stats["voter_suppression_posts"][:6]))
+    if len(lines) and lines[-1] == "## Needs attention":
+        lines.append("- Nothing flagged as high severity.")
+    stories = [p for p in posts if p.type == PostType.IMPACT_STORY][:3]
+    if stories:
+        lines += ["", "## Stories worth amplifying"]
+        lines += [f"- {p.title} (#{p.id})" for p in stories]
+    lines += ["", "_Generated from statistics (no AI key configured)._"]
+    return "\n".join(lines)
+
+
