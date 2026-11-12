@@ -140,3 +140,14 @@ def fallback_brief(label: str, days: int, stats: dict, keywords: list[dict], pos
     return "\n".join(lines)
 
 
+def _post_line(p: Post) -> str:
+    where = p.county.name if p.county else "-"
+    s = p.structured or {}
+    extra = ", ".join(f"{k}={v}" for k, v in s.items() if k in (
+        "severity", "trend", "affected_people", "medium", "target_audience", "voter_suppression", "impacted_by",
+        "requested_by", "town", "topic") and v not in (None, ""))
+    body = (p.body or "").replace("\n", " ")[:600]
+    return (f"#{p.id} [{p.type}] county={where} club=d/{p.community.slug} score={p.score} "
+            f"tags={','.join(p.issue_tags or [])} {extra}\n  {p.title}\n  {body}")
+
+
