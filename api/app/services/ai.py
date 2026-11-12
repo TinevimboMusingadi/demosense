@@ -151,3 +151,25 @@ def _post_line(p: Post) -> str:
             f"tags={','.join(p.issue_tags or [])} {extra}\n  {p.title}\n  {body}")
 
 
+async def claude_brief(label: str, days: int, stats: dict, keywords: list[dict], posts: list[Post]) -> str:
+    client = anthropic.AsyncAnthropic(api_key=settings.anthropic_api_key)
+    reports = "\n".join(_post_line(p) for p in posts[:250])
+    prompt = (
+        f"Scope: {label}\nPeriod: last {days} days\n\nStatistics (computed): {stats}\n\n"
+        f"Keyword index: {[k['term'] for k in keywords]}\n\n<reports>\n{reports}\n</reports>\n\n"
+        "Write the brief."
+    )
+    response = await client.beta.messages.create(
+        model=settings.ai_model,
+        max_tokens=16000,
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",
+        output_config={"effort": "low"},
+        system=SYSTEM_PROMPT,
+        messages=[{"role": "user", "content": prompt}],
+    )
+    if response.stop_reason == "refusal":
+        raise RuntimeError("Model declined to summarise this batch")
+    return "".join(b.text for b in response.content if b.type == "text").strip()
+
+
