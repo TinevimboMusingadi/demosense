@@ -30,3 +30,33 @@ def bigrams(toks: list[str]) -> list[str]:
     return [f"{a} {b}" for a, b in zip(toks, toks[1:], strict=False) if len(a) > 3 and len(b) > 3]
 
 
+def keyword_index(docs: Iterable[str], top: int = 25) -> list[dict]:
+    # Identical texts (copy-pasted reports) would otherwise dominate every phrase count.
+    docs = list(dict.fromkeys(d.strip().lower() for d in docs if d and d.strip()))
+    if not docs:
+        return []
+    df: Counter[str] = Counter()
+    tf: Counter[str] = Counter()
+    for d in docs:
+        toks = tokens(d)
+        terms = toks + bigrams(toks)
+        tf.update(terms)
+        df.update(set(terms))
+    n = len(docs)
+    scored = []
+    for term, freq in tf.items():
+        if df[term] < 2 and n > 3:
+            continue  # ignore one-off terms in larger batches
+        idf = math.log(1 + n / df[term])
+        weight = freq * idf * (1.4 if " " in term else 1.0)
+        scored.append((weight, term, df[term]))
+    scored.sort(reverse=True)
+    out, seen = [], set()
+    for weight, term, docs_with in scored:
+        if any(term in s or s in term for s in seen):
+            continue
+        seen.add(term)
+        out.append({"term": term, "weight": round(weight, 2), "docs": docs_with})
+        if len(out) >= top:
+            break
+    return out
