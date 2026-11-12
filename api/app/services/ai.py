@@ -82,3 +82,24 @@ async def gather(db: AsyncSession, scope: str, days: int) -> tuple[list[Post], s
     return list((await db.scalars(stmt)).all()), label
 
 
+def compute_stats(posts: list[Post]) -> dict:
+    by_type = Counter(p.type for p in posts)
+    by_tag = Counter(t for p in posts for t in (p.issue_tags or []))
+    by_county = Counter(p.county.name for p in posts if p.county)
+    severity = Counter(
+        p.structured.get("severity") for p in posts if p.type == PostType.CONDITION_REPORT
+    )
+    open_rfis = [p.id for p in posts if p.type == PostType.RFI and p.status == "OPEN"]
+    suppression = [p.id for p in posts if p.type == PostType.OPPOSITION and p.structured.get("voter_suppression")]
+    return {
+        "total": len(posts),
+        "by_type": dict(by_type.most_common()),
+        "by_tag": dict(by_tag.most_common()),
+        "by_county": dict(by_county.most_common(15)),
+        "severity": {k: v for k, v in severity.items() if k},
+        "open_rfis": open_rfis,
+        "voter_suppression_posts": suppression,
+        "critical_posts": [p.id for p in posts if p.structured.get("severity") == "critical"],
+    }
+
+
