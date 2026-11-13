@@ -22,3 +22,20 @@ def _out(e: Event) -> EventOut:
 
 
 @router.get("", response_model=list[EventOut])
+async def list_events(db: DB, community: str | None = None, kind: str | None = None,
+                      start: datetime | None = None, end: datetime | None = None, limit: int = 200):
+    start = start or datetime.now(UTC) - timedelta(days=1)
+    end = end or start + timedelta(days=60)
+    stmt = select(Event).where(Event.starts_at >= start, Event.starts_at < end).options(LOAD)
+    if community:
+        root = await db.scalar(select(Community.id).where(Community.slug == community))
+        if root is None:
+            raise HTTPException(404, "Community not found")
+        stmt = stmt.where(Event.community_id.in_(await community_subtree_ids(db, root)))
+    if kind:
+        stmt = stmt.where(Event.kind == kind)
+    rows = (await db.scalars(stmt.order_by(Event.starts_at).limit(min(limit, 500)))).all()
+    return [_out(e) for e in rows]
+
+
+@router.post("", response_model=EventOut, status_code=201)
