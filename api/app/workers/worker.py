@@ -13,3 +13,16 @@ from app.services import ai, alerts
 log = logging.getLogger(__name__)
 
 
+async def generate_summary(ctx, summary_id: int) -> None:
+    async with SessionLocal() as db:
+        try:
+            await ai.run_summary(db, summary_id)
+        except Exception:
+            log.exception("summary %s failed", summary_id)
+            await db.rollback()
+            s = await db.get(AiSummary, summary_id)
+            if s:
+                s.status = "error"
+                await db.commit()
+
+
