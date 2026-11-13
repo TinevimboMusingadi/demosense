@@ -26,3 +26,8 @@ async def generate_summary(ctx, summary_id: int) -> None:
                 await db.commit()
 
 
+async def detect_alerts(ctx) -> dict:
+    async with SessionLocal() as db:
+        return await alerts.run_all(db)
+
+
