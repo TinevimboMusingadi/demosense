@@ -16,3 +16,17 @@ router = APIRouter(prefix="/summaries", tags=["AI summaries"])
 log = logging.getLogger(__name__)
 
 
+async def _run_inline(summary_id: int) -> None:
+    async with SessionLocal() as db:
+        try:
+            await ai.run_summary(db, summary_id)
+        except Exception:
+            log.exception("inline summary failed")
+            await db.rollback()
+            s = await db.get(AiSummary, summary_id)
+            if s:
+                s.status = "error"
+                await db.commit()
+
+
+@router.post("", response_model=SummaryOut, status_code=202)
