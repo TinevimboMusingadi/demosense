@@ -48,3 +48,11 @@ async def request_summary(data: SummaryRequest, request: Request, background: Ba
 
 
 @router.get("/latest", response_model=SummaryOut | None)
+async def latest(scope: str, db: DB, user: CurrentUser):
+    return await db.scalar(
+        select(AiSummary).where(AiSummary.scope == scope, AiSummary.status == "done")
+        .order_by(AiSummary.created_at.desc()).limit(1)
+    )
+
+
+@router.get("/{summary_id}", response_model=SummaryOut)
