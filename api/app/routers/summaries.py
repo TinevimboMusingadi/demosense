@@ -30,3 +30,21 @@ async def _run_inline(summary_id: int) -> None:
 
 
 @router.post("", response_model=SummaryOut, status_code=202)
+async def request_summary(data: SummaryRequest, request: Request, background: BackgroundTasks, db: DB,
+                          user: CurrentUser):
+    s = AiSummary(scope=data.scope, days=data.days, status="pending", requested_by=user.id)
+    db.add(s)
+    await audit(db, request, user, "summary.request", data.scope, days=data.days)
+    await db.commit()
+    await db.refresh(s)
+    try:
+        pool = await create_pool(RedisSettings.from_dsn(settings.redis_url), retry=0)
+        await pool.enqueue_job("generate_summary", s.id)
+        await pool.aclose()
+    except Exception as exc:  # noqa: BLE001 — no Redis/worker: run in-process instead
+        log.info("queue unavailable (%s); running summary inline", exc)
+        background.add_task(_run_inline, s.id)
+    return s
+
+
+@router.get("/latest", response_model=SummaryOut | None)
