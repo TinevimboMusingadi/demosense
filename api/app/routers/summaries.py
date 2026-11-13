@@ -56,3 +56,8 @@ async def latest(scope: str, db: DB, user: CurrentUser):
 
 
 @router.get("/{summary_id}", response_model=SummaryOut)
+async def get_summary(summary_id: int, db: DB, user: CurrentUser):
+    s = await db.get(AiSummary, summary_id)
+    if not s:
+        raise HTTPException(404, "Summary not found")
+    return s
