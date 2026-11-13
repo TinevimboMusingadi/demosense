@@ -39,3 +39,16 @@ async def list_events(db: DB, community: str | None = None, kind: str | None = N
 
 
 @router.post("", response_model=EventOut, status_code=201)
+async def create_event(data: EventIn, request: Request, db: DB, user: CurrentUser):
+    c = await db.scalar(select(Community).where(Community.slug == data.community_slug))
+    if not c:
+        raise HTTPException(404, "Community not found")
+    if not await can_manage_community(db, user, c):
+        raise HTTPException(403, "Only officers and leaders can add events to this calendar")
+    e = Event(community_id=c.id, created_by=user.id, **data.model_dump(exclude={"community_slug"}))
+    db.add(e)
+    await db.flush()
+    await audit(db, request, user, "event.create", f"event:{e.id}")
+    await db.commit()
+    e = await db.scalar(select(Event).where(Event.id == e.id).options(LOAD))
+    return _out(e)
