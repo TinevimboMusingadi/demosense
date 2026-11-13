@@ -31,3 +31,12 @@ async def detect_alerts(ctx) -> dict:
         return await alerts.run_all(db)
 
 
+async def morning_brief(ctx) -> None:
+    """Daily state-level brief so leadership has it waiting each morning."""
+    async with SessionLocal() as db:
+        s = AiSummary(scope="state:CA", days=1, status="pending")
+        db.add(s)
+        await db.commit()
+        await ai.run_summary(db, s.id)
+
+
