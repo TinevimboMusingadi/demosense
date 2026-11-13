@@ -40,3 +40,12 @@ async def morning_brief(ctx) -> None:
         await ai.run_summary(db, s.id)
 
 
+class WorkerSettings:
+    functions = [generate_summary, detect_alerts, morning_brief]
+    cron_jobs = [
+        cron(detect_alerts, minute={0, 30}),
+        cron(morning_brief, hour={13}, minute={0}),  # 13:00 UTC ≈ 6am Pacific
+    ]
+    redis_settings = RedisSettings.from_dsn(settings.redis_url)
+    max_jobs = 10
+    job_timeout = 300
