@@ -34,3 +34,12 @@ async def directory(db: DB, viewer: CurrentUser, q: str | None = None, skill: st
 
 
 @router.get("/directory/skills")
+async def skills(db: DB, viewer: CurrentUser) -> list[dict]:
+    skill = func.unnest(User.expertise).label("skill")
+    sub = select(skill).subquery()
+    rows = (await db.execute(select(sub.c.skill, func.count()).group_by(sub.c.skill)
+                             .order_by(func.count().desc()).limit(40))).all()
+    return [{"skill": s, "count": n} for s, n in rows]
+
+
+@router.get("/users/{user_id}", response_model=UserOut)
