@@ -79,3 +79,7 @@ async def detect_club_decline(db: AsyncSession) -> int:
     return created
 
 
+async def run_all(db: AsyncSession) -> dict:
+    result = {"spikes": await detect_volume_spikes(db), "club_decline": await detect_club_decline(db)}
+    await db.commit()
+    return result
