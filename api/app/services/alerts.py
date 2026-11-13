@@ -11,3 +11,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models import Alert, ClubHealthReport, Community, County, Post
 
 
+async def _add(db: AsyncSession, **values) -> bool:
+    res = await db.execute(insert(Alert).values(**values).on_conflict_do_nothing(index_elements=["dedupe_key"]))
+    return bool(res.rowcount)
+
+
