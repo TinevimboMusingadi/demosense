@@ -43,3 +43,8 @@ async def skills(db: DB, viewer: CurrentUser) -> list[dict]:
 
 
 @router.get("/users/{user_id}", response_model=UserOut)
+async def profile(user_id: int, db: DB):
+    u = await db.scalar(select(User).where(User.id == user_id).options(*LOAD))
+    if not u or not u.is_active:
+        raise HTTPException(404, "User not found")
+    return user_out(u)
