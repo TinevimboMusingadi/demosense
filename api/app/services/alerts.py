@@ -48,3 +48,34 @@ async def detect_volume_spikes(db: AsyncSession, factor: float = 2.0, min_posts:
     return created
 
 
+async def detect_club_decline(db: AsyncSession) -> int:
+    """Clubs losing >=15% of members month-over-month, or with no report for 2+ months."""
+    reports = (await db.scalars(select(ClubHealthReport).order_by(ClubHealthReport.month.desc()))).all()
+    by_club: dict[int, list[ClubHealthReport]] = defaultdict(list)
+    for r in reports:
+        by_club[r.community_id].append(r)
+    clubs = {c.id: c for c in (await db.scalars(select(Community).where(Community.kind == "CLUB"))).all()}
+    today = date.today()
+    created = 0
+    for club_id, club in clubs.items():
+        hist = by_club.get(club_id, [])
+        if len(hist) >= 2 and hist[1].membership and hist[0].membership < hist[1].membership * 0.85:
+            drop = hist[1].membership - hist[0].membership
+            created += await _add(
+                db, kind="club_decline", severity="WARNING",
+                title=f"{club.name} lost {drop} members",
+                detail=f"Membership {hist[1].membership} → {hist[0].membership} ({hist[0].month:%b %Y}).",
+                dedupe_key=f"decline:{club_id}:{hist[0].month}", county_id=club.county_id, community_id=club_id,
+            )
+        if hist:
+            gap = (today.year - hist[0].month.year) * 12 + today.month - hist[0].month.month
+            if gap >= 3:
+                created += await _add(
+                    db, kind="club_silent", severity="INFO",
+                    title=f"{club.name} hasn't filed a health report since {hist[0].month:%b %Y}",
+                    detail="Reach out to the club officers.",
+                    dedupe_key=f"silent:{club_id}:{today:%Y-%m}", county_id=club.county_id, community_id=club_id,
+                )
+    return created
+
+
