@@ -173,3 +173,25 @@ async def claude_brief(label: str, days: int, stats: dict, keywords: list[dict],
     return "".join(b.text for b in response.content if b.type == "text").strip()
 
 
+async def run_summary(db: AsyncSession, summary_id: int) -> AiSummary:
+    summary = await db.get(AiSummary, summary_id)
+    posts, label = await gather(db, summary.scope, summary.days)
+    stats = compute_stats(posts)
+    keywords = keyword_index(f"{p.title} {p.body}" for p in posts)
+    text, model = None, "statistics"
+    if settings.anthropic_api_key and posts:
+        try:
+            text = await claude_brief(label, summary.days, stats, keywords, posts)
+            model = settings.ai_model
+        except Exception as exc:  # noqa: BLE001 — degrade to the statistical brief
+            log.warning("AI summary failed, using fallback: %s", exc)
+    if not text:
+        text = fallback_brief(label, summary.days, stats, keywords, posts)
+    summary.summary = text
+    summary.stats = {**stats, "label": label}
+    summary.keywords = keywords
+    summary.model = model
+    summary.post_count = len(posts)
+    summary.status = "done"
+    await db.commit()
+    return summary
