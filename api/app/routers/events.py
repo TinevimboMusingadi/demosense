@@ -15,3 +15,10 @@ router = APIRouter(prefix="/events", tags=["calendar"])
 LOAD = selectinload(Event.community).options(selectinload(Community.parent), selectinload(Community.county))
 
 
+def _out(e: Event) -> EventOut:
+    return EventOut(id=e.id, title=e.title, description=e.description, kind=e.kind, starts_at=e.starts_at,
+                    ends_at=e.ends_at, location=e.location, is_virtual=e.is_virtual,
+                    community=community_out(e.community))
+
+
+@router.get("", response_model=list[EventOut])
