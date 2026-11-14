@@ -22,3 +22,9 @@ async def meta() -> dict:
 
 
 @router.get("/geo/counties", response_model=list[CountyOut])
+async def counties(db: DB, state: str = "CA"):
+    return (await db.scalars(select(County).join(State).where(State.code == state.upper())
+                             .order_by(County.name))).all()
+
+
+@router.get("/geo/districts")
