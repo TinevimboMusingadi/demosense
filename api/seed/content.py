@@ -247,3 +247,8 @@ EXPERTISE = [
     "Mandarin", "Accounting", "Volunteer training",
 ]
 
+TITLES = [
+    "Retired teacher", "Nurse", "Small business owner", "Union steward", "Farmer", "Software engineer",
+    "Attorney", "Student", "Social worker", "Veteran", "Graphic designer", "Accountant", "Pastor",
+    "Community organizer", "Firefighter (retired)", "Librarian",
+]
