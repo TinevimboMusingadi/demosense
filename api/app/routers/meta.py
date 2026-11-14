@@ -15,3 +15,10 @@ router = APIRouter(tags=["meta"])
 
 
 @router.get("/meta")
+async def meta() -> dict:
+    return {"issue_tags": ISSUE_TAGS, "post_types": [t.value for t in PostType],
+            "ai_enabled": bool(settings.anthropic_api_key),
+            "uploads_enabled": bool(settings.s3_bucket)}
+
+
+@router.get("/geo/counties", response_model=list[CountyOut])
