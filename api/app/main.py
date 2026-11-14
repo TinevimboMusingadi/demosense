@@ -29,3 +29,17 @@ app = FastAPI(
 )
 
 app.add_middleware(RateLimitMiddleware)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[o.strip() for o in settings.cors_origins.split(",") if o.strip()],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+for r in (auth, communities, posts, comments, votes, surveys, club_health, dashboard, summaries, people, events,
+          help, meta):
+    app.include_router(r.router)
+
+
+@app.get("/health", tags=["meta"])
