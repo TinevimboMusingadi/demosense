@@ -202,3 +202,18 @@ DISCUSSIONS = [
      "Looking for advice on chasing unreturned mail ballots in a rural area with spotty cell service."),
 ]
 
+COMMENTS = [
+    "Same thing is happening in our county.",
+    "Thank you for sharing this — I've forwarded it to our county chair.",
+    "Do we know who to contact at the county about this?",
+    "We should collect more stories like this for the hearing next month.",
+    "I can help with Spanish translation if needed.",
+    "This is exactly the kind of thing leadership needs to see.",
+    "Our club raised this at the last meeting too. Let's coordinate.",
+    "Has anyone reached out to the local paper?",
+    "+1. Happy to volunteer on this.",
+    "Is there a petition or a public comment period we can join?",
+    "Our Assembly member's office asked about this last week — sending them the link.",
+    "Great write-up. Adding it to our club's how-to folder.",
+]
+
