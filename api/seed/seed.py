@@ -48,3 +48,17 @@ Faker.seed(1947)
 NOW = datetime.now(UTC)
 COLORS = ["#0015BC", "#D22030", "#0A1A4F", "#4D8DFF", "#8B1E3F", "#3A57E8", "#B22234", "#1F3A93"]
 DEMO_PASSWORD = "demosense"
+BIOS = [
+    "Lifelong Democrat. I volunteer most weekends and love knocking doors.",
+    "Union member for 20 years. Happy to help with labor and workplace issues.",
+    "Parent of two, PTA volunteer, worried about class sizes and school funding.",
+    "Retired and finally have time to organize. Ask me about phone banking.",
+    "Small business owner on Main Street. I care about keeping our town alive.",
+    "Nurse at the county hospital. Health care access is my top issue.",
+    "Grew up here, moved away, came back. Want the next generation to have a reason to stay.",
+    "Veteran. I help other vets navigate the VA and get registered to vote.",
+    "Bilingual volunteer — I translate materials and help with Spanish-language outreach.",
+    "Student organizer working on voter registration on campus.",
+]
+
+
