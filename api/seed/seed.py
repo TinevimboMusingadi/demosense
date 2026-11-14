@@ -70,3 +70,16 @@ def past(max_days: int = 90, skew: float = 1.7) -> datetime:
     return NOW - timedelta(days=max_days * rng.random() ** skew, minutes=rng.randint(0, 1400))
 
 
+async def reset() -> None:
+    async with engine.begin() as conn:
+        tables = ", ".join(
+            [
+                "audit_log", "ai_summaries", "alerts", "help_tickets", "events", "club_health_reports",
+                "survey_responses", "survey_questions", "surveys", "votes", "comments", "posts", "memberships",
+                "refresh_tokens", "users", "communities", "district_tracts", "district_counties", "districts",
+                "census_tracts", "counties", "states",
+            ]
+        )
+        await conn.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
+
+
