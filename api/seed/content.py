@@ -16,3 +16,10 @@ FOCUS_COUNTIES = {
     "06093": ["Siskiyou Democrats"],
 }
 
+CAUCUSES = [
+    ("rural-caucus", "Rural Caucus", "For clubs and members in rural California — farms, forests and small towns.", "#0A1A4F"),
+    ("labor-caucus", "Labor Caucus", "Working families, unions and workplace justice.", "#D22030"),
+    ("veterans-caucus", "Veterans Caucus", "Veterans, military families and VA services.", "#1F3A93"),
+    ("health-care-caucus", "Health Care Caucus", "Coverage, costs, rural hospitals and patient stories.", "#4D8DFF"),
+]
+
