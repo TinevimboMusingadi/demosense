@@ -133,3 +133,18 @@ POSITION_PAPERS = [
      "near job centres and an expanded farmworker housing program."),
 ]
 
+RFIS = [
+    ("How are tariffs affecting farms and small manufacturers in your county?", "Office of a Member of Congress",
+     "We're preparing remarks on trade policy. Please share specific examples of input costs, lost export orders or "
+     "layoffs, with the town and type of business.", "Economy"),
+    ("Stories about Medicaid renewal problems", "State Senate health committee staff",
+     "Looking for first-hand accounts of people losing or nearly losing coverage due to paperwork. Anonymous is fine.",
+     "Health care"),
+    ("Which schools need building repairs most urgently?", "Assembly education staff",
+     "Help us build a list of schools with leaking roofs, broken HVAC or unsafe buildings ahead of the bond debate.",
+     "Schools"),
+    ("Broadband dead zones in your area", "State broadband office liaison",
+     "Please list addresses or areas where households can't get broadband, so we can check them against the maps.",
+     "Infrastructure"),
+]
+
