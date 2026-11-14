@@ -35,3 +35,18 @@ async def districts(db: DB, state: str = "CA", kind: str = "CD") -> list[dict]:
 
 
 @router.post("/uploads", response_model=UploadOut)
+async def presign_upload(data: UploadIn, user: CurrentUser):
+    if not (settings.s3_bucket and settings.s3_endpoint_url):
+        raise HTTPException(501, "File uploads aren't configured yet — paste a link instead.")
+    safe = re.sub(r"[^a-zA-Z0-9._-]", "_", data.filename)[-80:]
+    key = f"uploads/{user.id}/{secrets.token_hex(8)}-{safe}"
+    s3 = boto3.client(
+        "s3", endpoint_url=settings.s3_endpoint_url, aws_access_key_id=settings.s3_access_key_id,
+        aws_secret_access_key=settings.s3_secret_access_key, region_name="auto",
+    )
+    url = s3.generate_presigned_url(
+        "put_object", Params={"Bucket": settings.s3_bucket, "Key": key, "ContentType": data.content_type},
+        ExpiresIn=600,
+    )
+    base = (settings.s3_public_base_url or "").rstrip("/")
+    return UploadOut(upload_url=url, public_url=f"{base}/{key}")
