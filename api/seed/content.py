@@ -148,3 +148,27 @@ RFIS = [
      "Infrastructure"),
 ]
 
+HOWTOS = [
+    ("Canvassing script for rural doors (tested in 3 counties)", "canvassing",
+     "Start with the local issue, not the candidate. Ask: 'What's the biggest problem in town right now?' Listen "
+     "for two minutes before you talk. Leave a lit piece with the club's phone number."),
+    ("GOTV checklist: the last 72 hours", "gotv",
+     "1. Confirm ride volunteers. 2. Text every supporter their polling place. 3. Staff the phone bank from 7am. "
+     "4. Have one person tracking turnout lists by precinct."),
+    ("How to run a 45-minute club meeting people actually attend", "meetings",
+     "Agenda out a week ahead, start on time, one speaker max, end with one concrete action everyone can take. "
+     "Food helps."),
+    ("Small-dollar fundraising that works for small clubs", "fundraising",
+     "Pancake breakfasts, monthly $10 sustainers, and a simple online link on every flyer. Thank donors within 48 "
+     "hours."),
+    ("Writing and passing a club resolution", "resolutions",
+     "Keep it to one page: whereas clauses with facts, then a clear resolved clause. Circulate a draft two weeks "
+     "before the vote and send the final to your county committee."),
+    ("Recruiting volunteers from your impact-story list", "volunteers",
+     "People who share a story care about the issue. Follow up personally within a week and invite them to one "
+     "specific, small task."),
+    ("Setting up the club's social media in an afternoon", "digital",
+     "Pick one platform your members already use. Post twice a week: one local issue, one event. Ask members to "
+     "share, not just like."),
+]
+
