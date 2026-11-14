@@ -224,3 +224,18 @@ REPLIES = [
     "Thanks, that's helpful.",
 ]
 
+TOWNS = {
+    "06037": ["Lancaster", "Palmdale", "Pomona", "Compton"],
+    "06075": ["the Mission", "Bayview"],
+    "06001": ["Oakland", "Hayward", "Fremont"],
+    "06019": ["Huron", "Mendota", "Selma", "Coalinga"],
+    "06029": ["Delano", "Arvin", "Shafter", "Taft"],
+    "06023": ["Eureka", "Arcata", "Fortuna"],
+    "06089": ["Redding", "Anderson", "Burney"],
+    "06073": ["Chula Vista", "El Cajon", "Escondido"],
+    "06067": ["Elk Grove", "Galt", "Rancho Cordova"],
+    "06065": ["Coachella", "Mecca", "Blythe", "Hemet"],
+    "06107": ["Visalia", "Porterville", "Lindsay", "Dinuba"],
+    "06093": ["Yreka", "Mount Shasta", "Weed"],
+}
+
