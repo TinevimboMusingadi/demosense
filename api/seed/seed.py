@@ -42,3 +42,9 @@ from app.services import ai, alerts
 from seed import content as C
 
 rng = random.Random(1947)
+fake = Faker("en_US")
+Faker.seed(1947)
+
+NOW = datetime.now(UTC)
+COLORS = ["#0015BC", "#D22030", "#0A1A4F", "#4D8DFF", "#8B1E3F", "#3A57E8", "#B22234", "#1F3A93"]
+DEMO_PASSWORD = "demosense"
