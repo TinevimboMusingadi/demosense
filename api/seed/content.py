@@ -172,3 +172,20 @@ HOWTOS = [
      "share, not just like."),
 ]
 
+KNOWLEDGE = [
+    ("{town}: who the big employers are", "employers",
+     "The hospital, the school district and the packing house are the three biggest employers. The mill closed in "
+     "2009 and many families still talk about it."),
+    ("{town} history every candidate should know", "history",
+     "The town grew up around the railroad depot in the 1890s. The 1950s cannery strike is still remembered — "
+     "mention it with respect."),
+    ("Landmarks and gathering spots in {town}", "landmarks",
+     "The Saturday farmers' market, the VFW hall and the high school football games on Friday night are where you "
+     "meet people."),
+    ("How the warehouse boom changed {town}", "policy_impact",
+     "Warehouse jobs replaced some farm work but truck traffic doubled on the two-lane road. Air quality is a top "
+     "concern for parents near the distribution centers."),
+    ("Local culture: what matters in {town}", "culture",
+     "Faith communities are central here. Many families are bilingual; materials in Spanish are essential."),
+]
+
