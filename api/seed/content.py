@@ -98,3 +98,23 @@ IMPACT_STORIES = [
      "The renewal letter went to an old address. She almost lost coverage in the middle of cancer treatment."),
 ]
 
+OPPOSITION = [
+    ("Mailer claims Democrats want to 'take your water'", "mail", "Water District PAC", "rural homeowners",
+     "Glossy mailer arrived in rural ZIP codes with misleading claims about water rights legislation.", False),
+    ("Texts telling voters election is 'next Wednesday'", "text", "Unknown", "Spanish-speaking voters",
+     "Several members got Spanish-language texts with the wrong election date. Screenshots attached in comments.",
+     True),
+    ("Facebook ads targeting young voters with false claims about student loans", "digital", "Unknown page",
+     "voters 18-29", "Ads are running in our county saying loan forgiveness was a scam. Page was created last month.",
+     False),
+    ("Radio spot attacking Assembly candidate", "radio", "Taxpayers for Truth", "AM radio listeners",
+     "Spot plays on local AM station during morning ag report. Claims are misleading about the farm bill vote.", False),
+    ("Signs saying 'ID required to vote' near polling site", "signage", "Unknown", "all voters",
+     "Hand-made signs posted near the polling place claiming photo ID is required. That's not California law.",
+     True),
+    ("Door-knockers giving out wrong polling locations", "in_person", "Unknown", "seniors",
+     "Two people going door to door telling seniors their polling place changed. It didn't.", True),
+    ("TV ad on 'crime wave' with out-of-state footage", "tv", "Safe Streets California", "suburban parents",
+     "Footage in the ad is from another state. Local crime numbers are down this year.", False),
+]
+
