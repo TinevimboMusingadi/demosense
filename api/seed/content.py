@@ -72,3 +72,29 @@ CONDITION_REPORTS = [
      "plant next season.", "high"),
 ]
 
+IMPACT_STORIES = [
+    ("My insurer denied my daughter's insulin pump", "insurer", "Health care",
+     "After two years on the pump, our insurer suddenly called it 'not medically necessary.' We appealed three "
+     "times. We're paying out of pocket and it's $600 a month. I'd testify about this if it helps."),
+    ("Fired after asking for safety equipment", "employer", "Jobs & workforce",
+     "I asked my supervisor for respirators during smoke days and was let go two weeks later. Many coworkers "
+     "are afraid to speak up."),
+    ("Surprise bill after ambulance ride", "medical_provider", "Health care",
+     "The ambulance was out of network — I didn't get a choice. The bill was $3,400. I'm a retired teacher on a "
+     "fixed income."),
+    ("Expanded child tax credit kept us afloat — then it ended", "legislation", "Economy",
+     "When the child tax credit was expanded we finally caught up on bills and bought school clothes. When it "
+     "ended we went back to choosing which bill to pay."),
+    ("Landlord refused repairs for eight months", "landlord", "Housing",
+     "No heat all winter. The landlord said we could move out if we didn't like it. There's nowhere else to go "
+     "in town."),
+    ("VA appointment wait of four months", "agency", "Health care",
+     "As a veteran I was told the next VA appointment for my knee is four months out, and the nearest clinic is "
+     "a two-hour drive."),
+    ("Lost my job when the plant moved overseas", "employer", "Jobs & workforce",
+     "I worked at the plant for 22 years. They moved the line to Mexico and gave us two weeks' notice. Retraining "
+     "programs are in the city and I can't afford the commute."),
+    ("Medicaid paperwork nearly cost my mother her coverage", "agency", "Health care",
+     "The renewal letter went to an old address. She almost lost coverage in the middle of cancer treatment."),
+]
+
