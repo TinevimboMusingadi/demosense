@@ -239,3 +239,11 @@ TOWNS = {
     "06093": ["Yreka", "Mount Shasta", "Weed"],
 }
 
+EXPERTISE = [
+    "Canvassing", "Phone banking", "Fundraising", "Graphic design", "Social media", "Data analysis", "Spanish",
+    "Public speaking", "Health policy", "Education policy", "Labor law", "Water policy", "Agriculture",
+    "Small business", "Grant writing", "Video production", "Web development", "Voter registration",
+    "Event planning", "Press relations", "Veterans affairs", "Housing policy", "Election law", "Tagalog",
+    "Mandarin", "Accounting", "Volunteer training",
+]
+
