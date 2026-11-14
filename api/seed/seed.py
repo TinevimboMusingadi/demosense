@@ -66,3 +66,7 @@ def slugify(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 
+def past(max_days: int = 90, skew: float = 1.7) -> datetime:
+    return NOW - timedelta(days=max_days * rng.random() ** skew, minutes=rng.randint(0, 1400))
+
+
