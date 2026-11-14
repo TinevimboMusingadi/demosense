@@ -21,3 +21,11 @@ from app.routers import (
     votes,
 )
 
+app = FastAPI(
+    title="DemoSense API",
+    version="0.1.0",
+    description="Democratic Information System — structured reporting, surveys and roll-up dashboards.",
+    docs_url=None if settings.is_production else "/docs",
+)
+
+app.add_middleware(RateLimitMiddleware)
