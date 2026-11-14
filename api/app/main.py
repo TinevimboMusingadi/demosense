@@ -43,3 +43,7 @@ for r in (auth, communities, posts, comments, votes, surveys, club_health, dashb
 
 
 @app.get("/health", tags=["meta"])
+async def health() -> dict:
+    async with engine.connect() as conn:
+        await conn.execute(text("select 1"))
+    return {"ok": True}
