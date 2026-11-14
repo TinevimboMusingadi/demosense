@@ -118,3 +118,18 @@ OPPOSITION = [
      "Footage in the ad is from another state. Local crime numbers are down this year.", False),
 ]
 
+POSITION_PAPERS = [
+    ("Rural Hospitals Are an Economic Lifeline", "Health care",
+     "Every rural hospital closure removes the largest employer in many towns and adds hours to emergency care. "
+     "We call for a state stabilisation fund and expanded telehealth reimbursement."),
+    ("Bringing Manufacturing Back to the Valley", "Jobs & workforce",
+     "Tax incentives should be tied to building and hiring here at home. We propose clawbacks for companies that "
+     "offshore jobs after receiving public support."),
+    ("Water Security for Small Communities", "Infrastructure",
+     "Hundreds of small water systems are one well failure away from crisis. We propose technical assistance teams "
+     "that help small districts apply for state and federal funds."),
+    ("Housing Our Workforce", "Housing",
+     "Teachers, nurses and farmworkers can't afford to live where they work. We support by-right workforce housing "
+     "near job centres and an expanded farmworker housing program."),
+]
+
