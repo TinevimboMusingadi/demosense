@@ -28,3 +28,10 @@ async def counties(db: DB, state: str = "CA"):
 
 
 @router.get("/geo/districts")
+async def districts(db: DB, state: str = "CA", kind: str = "CD") -> list[dict]:
+    rows = (await db.scalars(select(District).join(State).where(State.code == state.upper(), District.kind == kind)
+                             .order_by(District.number))).all()
+    return [{"id": d.id, "kind": d.kind, "number": d.number, "name": d.name} for d in rows]
+
+
+@router.post("/uploads", response_model=UploadOut)
