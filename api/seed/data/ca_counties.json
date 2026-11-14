@@ -1,0 +1,292 @@
+[
+ {
+  "fips": "06001",
+  "name": "Alameda",
+  "population": 1554720
+ },
+ {
+  "fips": "06003",
+  "name": "Alpine",
+  "population": 1129
+ },
+ {
+  "fips": "06005",
+  "name": "Amador",
+  "population": 37035
+ },
+ {
+  "fips": "06007",
+  "name": "Butte",
+  "population": 221539
+ },
+ {
+  "fips": "06009",
+  "name": "Calaveras",
+  "population": 44742
+ },
+ {
+  "fips": "06011",
+  "name": "Colusa",
+  "population": 21411
+ },
+ {
+  "fips": "06013",
+  "name": "Contra Costa",
+  "population": 1079597
+ },
+ {
+  "fips": "06015",
+  "name": "Del Norte",
+  "population": 28290
+ },
+ {
+  "fips": "06017",
+  "name": "El Dorado",
+  "population": 180561
+ },
+ {
+  "fips": "06019",
+  "name": "Fresno",
+  "population": 947895
+ },
+ {
+  "fips": "06021",
+  "name": "Glenn",
+  "population": 27992
+ },
+ {
+  "fips": "06023",
+  "name": "Humboldt",
+  "population": 134827
+ },
+ {
+  "fips": "06025",
+  "name": "Imperial",
+  "population": 176948
+ },
+ {
+  "fips": "06027",
+  "name": "Inyo",
+  "population": 18495
+ },
+ {
+  "fips": "06029",
+  "name": "Kern",
+  "population": 856158
+ },
+ {
+  "fips": "06031",
+  "name": "Kings",
+  "population": 151364
+ },
+ {
+  "fips": "06033",
+  "name": "Lake",
+  "population": 63983
+ },
+ {
+  "fips": "06035",
+  "name": "Lassen",
+  "population": 33658
+ },
+ {
+  "fips": "06037",
+  "name": "Los Angeles",
+  "population": 9962789
+ },
+ {
+  "fips": "06039",
+  "name": "Madera",
+  "population": 152218
+ },
+ {
+  "fips": "06041",
+  "name": "Marin",
+  "population": 256069
+ },
+ {
+  "fips": "06043",
+  "name": "Mariposa",
+  "population": 17905
+ },
+ {
+  "fips": "06045",
+  "name": "Mendocino",
+  "population": 87428
+ },
+ {
+  "fips": "06047",
+  "name": "Merced",
+  "population": 262305
+ },
+ {
+  "fips": "06049",
+  "name": "Modoc",
+  "population": 9327
+ },
+ {
+  "fips": "06051",
+  "name": "Mono",
+  "population": 14348
+ },
+ {
+  "fips": "06053",
+  "name": "Monterey",
+  "population": 426762
+ },
+ {
+  "fips": "06055",
+  "name": "Napa",
+  "population": 139045
+ },
+ {
+  "fips": "06057",
+  "name": "Nevada",
+  "population": 98292
+ },
+ {
+  "fips": "06059",
+  "name": "Orange",
+  "population": 3090132
+ },
+ {
+  "fips": "06061",
+  "name": "Placer",
+  "population": 361682
+ },
+ {
+  "fips": "06063",
+  "name": "Plumas",
+  "population": 19399
+ },
+ {
+  "fips": "06065",
+  "name": "Riverside",
+  "population": 2268783
+ },
+ {
+  "fips": "06067",
+  "name": "Sacramento",
+  "population": 1450121
+ },
+ {
+  "fips": "06069",
+  "name": "San Benito",
+  "population": 56884
+ },
+ {
+  "fips": "06071",
+  "name": "San Bernardino",
+  "population": 2081313
+ },
+ {
+  "fips": "06073",
+  "name": "San Diego",
+  "population": 3177063
+ },
+ {
+  "fips": "06075",
+  "name": "San Francisco",
+  "population": 825863
+ },
+ {
+  "fips": "06077",
+  "name": "San Joaquin",
+  "population": 702612
+ },
+ {
+  "fips": "06079",
+  "name": "San Luis Obispo",
+  "population": 274804
+ },
+ {
+  "fips": "06081",
+  "name": "San Mateo",
+  "population": 739311
+ },
+ {
+  "fips": "06083",
+  "name": "Santa Barbara",
+  "population": 431249
+ },
+ {
+  "fips": "06085",
+  "name": "Santa Clara",
+  "population": 1837504
+ },
+ {
+  "fips": "06087",
+  "name": "Santa Cruz",
+  "population": 266776
+ },
+ {
+  "fips": "06089",
+  "name": "Shasta",
+  "population": 178586
+ },
+ {
+  "fips": "06091",
+  "name": "Sierra",
+  "population": 3086
+ },
+ {
+  "fips": "06093",
+  "name": "Siskiyou",
+  "population": 44154
+ },
+ {
+  "fips": "06095",
+  "name": "Solano",
+  "population": 420757
+ },
+ {
+  "fips": "06097",
+  "name": "Sonoma",
+  "population": 491829
+ },
+ {
+  "fips": "06099",
+  "name": "Stanislaus",
+  "population": 521726
+ },
+ {
+  "fips": "06101",
+  "name": "Sutter",
+  "population": 95022
+ },
+ {
+  "fips": "06103",
+  "name": "Tehama",
+  "population": 63406
+ },
+ {
+  "fips": "06105",
+  "name": "Trinity",
+  "population": 13526
+ },
+ {
+  "fips": "06107",
+  "name": "Tulare",
+  "population": 451977
+ },
+ {
+  "fips": "06109",
+  "name": "Tuolumne",
+  "population": 54008
+ },
+ {
+  "fips": "06111",
+  "name": "Ventura",
+  "population": 835981
+ },
+ {
+  "fips": "06113",
+  "name": "Yolo",
+  "population": 204118
+ },
+ {
+  "fips": "06115",
+  "name": "Yuba",
+  "population": 72926
+ }
+]
