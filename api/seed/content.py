@@ -217,3 +217,10 @@ COMMENTS = [
     "Great write-up. Adding it to our club's how-to folder.",
 ]
 
+REPLIES = [
+    "Good idea — I'll bring it up with the officers.",
+    "I'll reach out to them this week and report back.",
+    "Agreed. Let's put it on the agenda.",
+    "Thanks, that's helpful.",
+]
+
