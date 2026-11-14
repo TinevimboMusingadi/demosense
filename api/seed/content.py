@@ -189,3 +189,16 @@ KNOWLEDGE = [
      "Faith communities are central here. Many families are bilingual; materials in Spanish are essential."),
 ]
 
+DISCUSSIONS = [
+    ("What's the one issue you hear about most at the doors?", "Economy",
+     "Curious what everyone's hearing this month. For us it's grocery prices and rent."),
+    ("Ideas for reaching voters who feel ignored by both parties", "Other",
+     "Lots of folks here say nobody listens to them. What has actually worked for your club?"),
+    ("Should our club host a town hall on the hospital closure?", "Health care",
+     "We could invite the hospital board and our Assembly member. Would people come?"),
+    ("Carpool sign-ups for the state convention", "Other",
+     "Let's coordinate rides from the valley. Reply with where you're leaving from."),
+    ("Anyone have experience with ballot chase programs?", "Voting rights",
+     "Looking for advice on chasing unreturned mail ballots in a rural area with spotty cell service."),
+]
+
