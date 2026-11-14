@@ -23,3 +23,52 @@ CAUCUSES = [
     ("health-care-caucus", "Health Care Caucus", "Coverage, costs, rural hospitals and patient stories.", "#4D8DFF"),
 ]
 
+CONDITION_REPORTS = [
+    ("Rural clinic closing — nearest ER now {n} miles away", "Health care",
+     "The only urgent care in {town} announced it closes at the end of the month. Patients will drive {n} miles "
+     "to the nearest emergency room. Seniors without cars are the most affected. Several members said they're "
+     "already skipping follow-up appointments.", "high"),
+    ("Packing plant layoffs hit {town}", "Jobs & workforce",
+     "Around {n} workers were laid off when the packing plant cut its second shift. Most are hourly workers with "
+     "families. The county job center is overwhelmed and doesn't have Spanish-speaking staff on weekends.", "high"),
+    ("Water rates up 40% after well failures", "Infrastructure",
+     "The local water district raised rates after two wells failed. Residents on fixed incomes are struggling. "
+     "The district says it needs state grant money to drill new wells but hasn't applied yet.", "medium"),
+    ("School bus routes cut — kids walking on highway shoulder", "Schools",
+     "The district cut three bus routes because it can't hire drivers. Students in {town} now walk along the "
+     "highway shoulder to reach the school. Parents have asked for crossing guards and a safe route.", "critical"),
+    ("Rents up again; families doubling up", "Housing",
+     "Club members report rents rising another 12% this year. More families are doubling up or living in RVs. "
+     "The waiting list for subsidised housing is over two years.", "high"),
+    ("Main Street storefronts emptying out", "Local business",
+     "Five small businesses on Main Street closed in the last six months. Owners blame online competition, "
+     "rising insurance premiums and fewer customers since the mill closed.", "medium"),
+    ("Broadband still unavailable outside town limits", "Infrastructure",
+     "Households a few miles outside {town} still can't get broadband faster than 3 Mbps. Kids do homework in "
+     "the library parking lot. The federal broadband money hasn't reached our area yet.", "medium"),
+    ("Polling place moved without notice", "Voting rights",
+     "The county moved the polling place for two precincts from the community center to a site {n} miles away. "
+     "No notice was mailed. Many voters here don't drive.", "high"),
+    ("Wildfire smoke — no clean-air shelters open", "Environment",
+     "Smoke from the fire has made air quality hazardous for days, but no clean-air centers are open in town. "
+     "Farmworkers are still working outdoors.", "critical"),
+    ("Pharmacy desert after chain store closure", "Health care",
+     "The only pharmacy in {town} closed. The nearest is {n} miles away. People on insulin and heart medication "
+     "are worried about gaps.", "high"),
+    ("Road washed out — repairs not scheduled", "Infrastructure",
+     "Last winter's storms washed out the county road connecting the valley to town. The county says repairs "
+     "aren't funded until 2028. Emergency vehicles take a 30-minute detour.", "high"),
+    ("Teacher shortage: classes over 35 students", "Schools",
+     "Our elementary school couldn't fill four teaching positions. Classes now have 35+ students and substitutes "
+     "are covering long-term.", "medium"),
+    ("Grocery prices — families cutting meals", "Economy",
+     "Food bank visits are up {n}% from last year according to volunteers. Several members say they're cutting "
+     "meals to make rent.", "medium"),
+    ("New warehouse jobs, but wages below living wage", "Jobs & workforce",
+     "The new distribution center opened with {n} jobs, but most pay just over minimum wage with unpredictable "
+     "shifts. Workers are asking about organizing.", "low"),
+    ("Small farms can't get crop insurance payouts", "Economy",
+     "Members who farm say they're still waiting on disaster payments from last year's freeze. Some may not "
+     "plant next season.", "high"),
+]
+
