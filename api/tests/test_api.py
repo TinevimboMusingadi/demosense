@@ -40,3 +40,12 @@ async def test_register_login_refresh_logout(client, world):
     assert (await client.get("/auth/me")).status_code == 401
 
 
+async def test_duplicate_and_bad_login(client, world):
+    assert (await client.post("/auth/register", json={"email": "member@test.org", "name": "X Y",
+                                                      "password": "longenough"})).status_code == 409
+    assert (await client.post("/auth/login", json={"email": "member@test.org", "password": "nope"})).status_code == 401
+
+
+# ------------------------------------------------------------------ posts, feed, votes
+
+
