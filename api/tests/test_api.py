@@ -19,3 +19,24 @@ def condition(community, title="Clinic closing in Huron", severity="high", **ext
 # ------------------------------------------------------------------ auth
 
 
+async def test_register_login_refresh_logout(client, world):
+    r = await client.post("/auth/register", json={"email": "New@Test.org", "name": "New Person",
+                                                  "password": "longenough", "county_fips": "06019"})
+    assert r.status_code == 201
+    assert r.json()["email"] == "new@test.org"
+    assert r.json()["county"]["name"] == "Fresno"
+    assert (await client.get("/auth/me")).status_code == 200
+
+    old_refresh = client.cookies.get("ds_refresh")
+    assert (await client.post("/auth/refresh")).status_code == 204
+    assert client.cookies.get("ds_refresh") != old_refresh
+
+    # Re-using the rotated-out token revokes the whole session family.
+    client.cookies.set("ds_refresh", old_refresh)
+    assert (await client.post("/auth/refresh")).status_code == 401
+
+    await client.post("/auth/logout")
+    client.cookies.clear()
+    assert (await client.get("/auth/me")).status_code == 401
+
+
