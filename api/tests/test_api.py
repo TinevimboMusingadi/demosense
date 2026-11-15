@@ -140,3 +140,36 @@ async def test_alert_ack_is_region_scoped(client, world):
 # ------------------------------------------------------------------ surveys
 
 
+async def test_survey_flow_and_rollup(client, world):
+    await login(client, "county")
+    survey = {
+        "community_slug": world["county"], "type": "SURVEY", "title": "Top issue survey",
+        "structured": {"questions": [
+            {"kind": "single", "prompt": "Biggest issue?", "options": ["Housing", "Jobs"]},
+            {"kind": "scale", "prompt": "How heard do you feel?"},
+            {"kind": "text", "prompt": "Anything else?"},
+        ]},
+    }
+    post = (await client.post("/posts", json=survey)).json()
+    sid = post["survey_id"]
+    detail = (await client.get(f"/surveys/{sid}")).json()
+    q1, q2, q3 = (q["id"] for q in detail["questions"])
+
+    client.cookies.clear()
+    await login(client, "member")
+    assert (await client.get(f"/surveys/{sid}")).json()["results"] is None  # hidden until you answer
+    bad = await client.post(f"/surveys/{sid}/responses", json={"answers": {str(q1): "Pizza"}})
+    assert bad.status_code == 422
+    r = await client.post(f"/surveys/{sid}/responses",
+                          json={"answers": {str(q1): "Housing", str(q2): 2, str(q3): "Rents"}})
+    assert r.status_code == 201
+    res = r.json()["results"]
+    assert res[0]["counts"] == {"Housing": 1}
+    assert res[0]["by_county"] == {"Fresno": {"Housing": 1}}
+    assert res[1]["average"] == 2.0
+    assert (await client.post(f"/surveys/{sid}/responses", json={"answers": {str(q1): "Jobs"}})).status_code == 409
+
+
+# ------------------------------------------------------------------ dashboard & summaries
+
+
