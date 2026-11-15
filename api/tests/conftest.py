@@ -1,0 +1,20 @@
+import os
+
+os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://demosense:demosense@localhost:5432/demosense_test")
+os.environ["RATE_LIMIT_ENABLED"] = "false"
+os.environ["REDIS_URL"] = "redis://localhost:6390/0"  # no queue in tests: summaries run inline
+os.environ["ANTHROPIC_API_KEY"] = ""
+
+import pytest  # noqa: E402
+from httpx import ASGITransport, AsyncClient  # noqa: E402
+from sqlalchemy import text  # noqa: E402
+
+from app.db import Base, SessionLocal, engine  # noqa: E402
+from app.main import app  # noqa: E402
+from app.models import Community, County, Membership, State, User  # noqa: E402
+from app.security import hash_password  # noqa: E402
+
+PASSWORD = "password123"
+
+
+@pytest.fixture(scope="session", autouse=True)
