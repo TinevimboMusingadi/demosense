@@ -89,3 +89,17 @@ async def test_voting_updates_score_and_is_idempotent(client, world):
     assert (await client.post("/votes", json={"post_id": pid, "value": 0})).json()["score"] == 1
 
 
+async def test_threaded_comments(client, world):
+    await login(client, "member")
+    pid = (await client.post("/posts", json=condition(world["club"]))).json()["id"]
+    top = (await client.post(f"/posts/{pid}/comments", json={"body": "Same here"})).json()
+    reply = (await client.post(f"/posts/{pid}/comments", json={"body": "Agreed", "parent_id": top["id"]})).json()
+    assert reply["depth"] == 1
+    tree = (await client.get(f"/posts/{pid}/comments")).json()
+    assert [c["id"] for c in tree] == [top["id"], reply["id"]]
+    assert (await client.get(f"/posts/{pid}")).json()["comment_count"] == 2
+
+
+# ------------------------------------------------------------------ permissions
+
+
