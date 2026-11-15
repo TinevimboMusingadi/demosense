@@ -27,3 +27,11 @@ async def schema():
 
 
 @pytest.fixture(autouse=True)
+async def clean():
+    yield
+    async with engine.begin() as conn:
+        names = ", ".join(t.name for t in Base.metadata.sorted_tables)
+        await conn.execute(text(f"TRUNCATE {names} RESTART IDENTITY CASCADE"))
+
+
+@pytest.fixture
