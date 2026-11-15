@@ -468,3 +468,12 @@ async def seed() -> None:
               "officer@ (club officer, Oakland), member@ (member, Redding) — all @demosense.org")
 
 
+async def main() -> None:
+    if "--reset" in sys.argv:
+        await reset()
+    await seed()
+    await engine.dispose()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
