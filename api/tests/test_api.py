@@ -49,3 +49,16 @@ async def test_duplicate_and_bad_login(client, world):
 # ------------------------------------------------------------------ posts, feed, votes
 
 
+async def test_create_post_validates_structured_fields(client, world):
+    await login(client, "member")
+    bad = condition(world["club"])
+    bad["structured"]["severity"] = "apocalyptic"
+    assert (await client.post("/posts", json=bad)).status_code == 422
+
+    r = await client.post("/posts", json=condition(world["club"]))
+    assert r.status_code == 201, r.text
+    post = r.json()
+    assert post["score"] == 1 and post["my_vote"] == 1
+    assert post["county"]["fips"] == "06019"  # inherited from the club
+
+
