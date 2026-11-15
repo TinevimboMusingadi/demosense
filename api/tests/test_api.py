@@ -103,3 +103,24 @@ async def test_threaded_comments(client, world):
 # ------------------------------------------------------------------ permissions
 
 
+async def test_role_gates(client, world):
+    await login(client, "member")
+    rfi = {"community_slug": world["state"], "type": "RFI", "title": "Need stories about tariffs",
+           "structured": {"requested_by": "Rep's office"}}
+    assert (await client.post("/posts", json=rfi)).status_code == 403
+    health = {"community_slug": world["club"], "type": "CLUB_HEALTH", "title": "October report",
+              "structured": {"month": "2026-10-01", "membership": 40, "attendance": 12, "officers_filled": 5}}
+    assert (await client.post("/posts", json=health)).status_code == 403
+
+    client.cookies.clear()
+    await login(client, "officer")  # MEMBER globally but officer of this club
+    assert (await client.post("/posts", json=health)).status_code == 201
+    rows = (await client.get("/club-health", params={"community": world["club"]})).json()
+    assert rows[0]["latest"]["membership"] == 40
+
+    client.cookies.clear()
+    await login(client, "county")
+    r = await client.post("/posts", json=rfi)
+    assert r.status_code == 201 and r.json()["status"] == "OPEN"
+
+
