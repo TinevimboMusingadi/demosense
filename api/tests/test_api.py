@@ -195,3 +195,16 @@ async def test_summary_fallback_without_ai_key(client, world):
     assert "Bottom line" in s["summary"] and s["post_count"] == 1
 
 
+async def test_anonymous_story_hides_author(client, world):
+    await login(client, "member")
+    story = {"community_slug": world["club"], "type": "IMPACT_STORY", "title": "Insurer denied my claim",
+             "anonymous": True, "structured": {"impacted_by": "insurer"}}
+    pid = (await client.post("/posts", json=story)).json()["id"]
+    assert (await client.get(f"/posts/{pid}")).json()["author"] is not None  # author sees themself
+    client.cookies.clear()
+    assert (await client.get(f"/posts/{pid}")).json()["author"] is None
+
+
+# ------------------------------------------------------------------ pure functions
+
+
