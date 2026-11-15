@@ -184,3 +184,14 @@ async def test_dashboard_numbers(client, world):
     assert sum(p["counts"]["Health care"] for p in trends) == 1
 
 
+async def test_summary_fallback_without_ai_key(client, world):
+    await login(client, "state")
+    await client.post("/posts", json=condition(world["club"], severity="critical"))
+    r = await client.post("/summaries", json={"scope": "state:CA", "days": 7})
+    assert r.status_code == 202
+    s = (await client.get(f"/summaries/{r.json()['id']}")).json()
+    assert s["status"] == "done"
+    assert s["model"] == "statistics"
+    assert "Bottom line" in s["summary"] and s["post_count"] == 1
+
+
