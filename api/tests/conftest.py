@@ -83,3 +83,7 @@ async def client():
         yield c
 
 
+async def login(client: AsyncClient, who: str) -> AsyncClient:
+    r = await client.post("/auth/login", json={"email": f"{who}@test.org", "password": PASSWORD})
+    assert r.status_code == 200, r.text
+    return client
