@@ -124,3 +124,19 @@ async def test_role_gates(client, world):
     assert r.status_code == 201 and r.json()["status"] == "OPEN"
 
 
+async def test_alert_ack_is_region_scoped(client, world):
+    await login(client, "member")
+    await client.post("/posts", json=condition(world["club"], severity="critical"))
+    client.cookies.clear()
+    await login(client, "kerncounty")
+    alert = (await client.get("/dashboard/alerts", params={"state": "CA"})).json()[0]
+    assert alert["kind"] == "severity"
+    assert (await client.post(f"/dashboard/alerts/{alert['id']}/ack")).status_code == 403
+    client.cookies.clear()
+    await login(client, "county")
+    assert (await client.post(f"/dashboard/alerts/{alert['id']}/ack")).status_code == 204
+
+
+# ------------------------------------------------------------------ surveys
+
+
