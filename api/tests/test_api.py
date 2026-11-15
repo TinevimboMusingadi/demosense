@@ -78,3 +78,14 @@ async def test_feed_rolls_up_to_parent_communities_and_filters(client, world):
     assert [p["title"] for p in found] == ["Clinic closing in Huron"]
 
 
+async def test_voting_updates_score_and_is_idempotent(client, world):
+    await login(client, "member")
+    pid = (await client.post("/posts", json=condition(world["club"]))).json()["id"]
+    client.cookies.clear()
+    await login(client, "officer")
+    assert (await client.post("/votes", json={"post_id": pid, "value": 1})).json() == {"score": 2, "my_vote": 1}
+    assert (await client.post("/votes", json={"post_id": pid, "value": 1})).json()["score"] == 2
+    assert (await client.post("/votes", json={"post_id": pid, "value": -1})).json()["score"] == 0
+    assert (await client.post("/votes", json={"post_id": pid, "value": 0})).json()["score"] == 1
+
+
