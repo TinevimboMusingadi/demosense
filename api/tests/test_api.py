@@ -173,3 +173,14 @@ async def test_survey_flow_and_rollup(client, world):
 # ------------------------------------------------------------------ dashboard & summaries
 
 
+async def test_dashboard_numbers(client, world):
+    await login(client, "member")
+    await client.post("/posts", json=condition(world["club"]))
+    kpis = {k["key"]: k for k in (await client.get("/dashboard/kpis")).json()}
+    assert kpis["conditions"]["value"] == 1
+    counties = {c["fips"]: c for c in (await client.get("/dashboard/counties")).json()}
+    assert counties["06019"]["high_severity"] == 1 and counties["06029"]["posts"] == 0
+    trends = (await client.get("/dashboard/trends", params={"weeks": 2})).json()
+    assert sum(p["counts"]["Health care"] for p in trends) == 1
+
+
