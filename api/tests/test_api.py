@@ -62,3 +62,19 @@ async def test_create_post_validates_structured_fields(client, world):
     assert post["county"]["fips"] == "06019"  # inherited from the club
 
 
+async def test_feed_rolls_up_to_parent_communities_and_filters(client, world):
+    await login(client, "member")
+    await client.post("/posts", json=condition(world["club"]))
+    road = condition(world["kern_club"], title="Road washed out near Taft", severity="medium")
+    road["body"] = "Storm damage closed the county road."
+    await client.post("/posts", json=road)
+
+    state = (await client.get("/posts", params={"community": "california"})).json()["items"]
+    county = (await client.get("/posts", params={"community": "fresno-county"})).json()["items"]
+    assert len(state) == 2 and len(county) == 1
+    assert len((await client.get("/posts", params={"county": "06029"})).json()["items"]) == 1
+    assert len((await client.get("/posts", params={"severity": "high"})).json()["items"]) == 1
+    found = (await client.get("/posts", params={"q": "clinic"})).json()["items"]
+    assert [p["title"] for p in found] == ["Clinic closing in Huron"]
+
+
