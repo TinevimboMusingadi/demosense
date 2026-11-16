@@ -221,3 +221,15 @@ def test_keyword_index():
     assert "clinic closing" in terms
 
 
+def test_club_health_classification():
+    from app.models import ClubHealthReport
+    from app.routers.club_health import classify
+
+    today = date(2026, 11, 15)
+    good = ClubHealthReport(month=date(2026, 10, 1), membership=50, attendance=20, officers_filled=5,
+                            officers_total=5, meetings_held=1)
+    assert classify(good, None, today) == "healthy"
+    bad = ClubHealthReport(month=date(2026, 10, 1), membership=30, attendance=3, officers_filled=2,
+                           officers_total=5, meetings_held=0)
+    assert classify(bad, good, today) == "at_risk"
+    assert classify(good, None, date(2027, 3, 1)) == "no_report"
