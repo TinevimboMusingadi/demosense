@@ -208,3 +208,10 @@ async def test_anonymous_story_hides_author(client, world):
 # ------------------------------------------------------------------ pure functions
 
 
+def test_hot_rank_prefers_newer_and_higher_scored():
+    now = datetime.now(UTC)
+    assert hot(10, now) > hot(10, now - timedelta(days=1))
+    assert hot(100, now) > hot(10, now)
+    assert hot(-5, now) < hot(0, now)
+
+
