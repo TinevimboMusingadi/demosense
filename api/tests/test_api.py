@@ -215,3 +215,9 @@ def test_hot_rank_prefers_newer_and_higher_scored():
     assert hot(-5, now) < hot(0, now)
 
 
+def test_keyword_index():
+    docs = ["clinic closing in huron", "the clinic closing hurts seniors", "rent is rising", "clinic hours cut"]
+    terms = [k["term"] for k in keyword_index(docs)]
+    assert "clinic closing" in terms
+
+
