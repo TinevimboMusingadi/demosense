@@ -198,3 +198,8 @@ body {
 }
 
 /* Dotted grid background used on hero areas */
+.dot-grid {
+  background-image: radial-gradient(var(--grid-dot) 1.5px, transparent 1.5px);
+  background-size: 18px 18px;
+}
+
