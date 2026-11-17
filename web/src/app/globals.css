@@ -184,3 +184,9 @@ html {
 :root[data-theme="dark"] {
   color-scheme: dark;
 }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+  }
+}
+
