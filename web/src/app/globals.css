@@ -190,3 +190,11 @@ html {
   }
 }
 
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Dotted grid background used on hero areas */
