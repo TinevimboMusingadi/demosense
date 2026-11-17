@@ -5,3 +5,53 @@
    Democratic blue as the brand, flag red and white as accents,
    thick ink outlines + hard offset shadows for a bold sticker look.
 ------------------------------------------------------------------- */
+:root {
+  --ds-blue: #0015bc;
+  --ds-blue-strong: #000e85;
+  --ds-navy: #0a1a4f;
+  --ds-sky: #4d8dff;
+  --ds-pale: #e8eeff;
+
+  --flag-red: #d22030;
+  --navy-fill: #0a1a4f;
+  --star: #ffffff;
+  --good: #188038;
+  --bad: #c5221f;
+
+  /* tints for post types and surfaces (blue / red / purple family) */
+  --t-sky: #d6ebff;
+  --t-blue: #dde6ff;
+  --t-red: #fbdadd;
+  --t-purple: #e6e0f8;
+  --t-steel: #e6e9f2;
+  --t-warn: #ffe9c2; /* status only: warnings / medium severity */
+
+  --bg: #f4f6ff;
+  --surface: #ffffff;
+  --surface-2: #eef2ff;
+  --ink: #1e1e1e;
+  --text: #1e1e1e;
+  --muted: #5f6368;
+  --line-soft: #d6dcef;
+  --on-blue: #ffffff;
+  --grid-dot: rgba(0, 21, 188, 0.1);
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
+  --series-6: #008a17;
+  --series-7: #6a4ce2;
+  --series-8: #ec4647;
+  --series-other: #9c9c9c;
+  --chart-grid: #e7e7e7;
+  --chart-axis: #c2c2c2;
+  --seq-1: #cce3fd;
+  --seq-2: #9dc8f7;
+  --seq-3: #6aabf1;
+  --seq-4: #338ced;
+  --seq-5: #2370cd;
+  --seq-6: #1757ac;
+  --seq-7: #0e3d7e;
+}
+
