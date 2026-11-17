@@ -178,3 +178,6 @@
   --shadow-hard-lg: 6px 6px 0 var(--ink);
 }
 
+html {
+  color-scheme: light;
+}
