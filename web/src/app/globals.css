@@ -351,3 +351,9 @@ body {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .card-hover,
+  .btn {
+    transition: none;
+  }
+}
