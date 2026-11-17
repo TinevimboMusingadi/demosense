@@ -147,3 +147,34 @@
   --seq-7: #cce3fd;
 }
 
+@theme inline {
+  --font-sans: var(--font-google-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-google-sans-code), ui-monospace, monospace;
+
+  --color-blue: var(--ds-blue);
+  --color-blue-strong: var(--ds-blue-strong);
+  --color-navy: var(--ds-navy);
+  --color-sky: var(--ds-sky);
+  --color-pale: var(--ds-pale);
+  --color-flag: var(--flag-red);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-tsky: var(--t-sky);
+  --color-tblue: var(--t-blue);
+  --color-tred: var(--t-red);
+  --color-tpurple: var(--t-purple);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--line-soft);
+  --color-on-blue: var(--on-blue);
+
+  --radius-card: 20px;
+  --shadow-hard: 4px 4px 0 var(--ink);
+  --shadow-hard-sm: 2px 2px 0 var(--ink);
+  --shadow-hard-lg: 6px 6px 0 var(--ink);
+}
+
