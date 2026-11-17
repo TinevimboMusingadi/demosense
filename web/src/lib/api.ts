@@ -22,3 +22,12 @@ export type EventItem = S["EventOut"];
 export type Ticket = S["TicketOut"];
 export type PostCreate = S["PostCreate"];
 
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    public detail: unknown,
+  ) {
+    super(typeof detail === "string" ? detail : formatDetail(detail));
+  }
+}
+
