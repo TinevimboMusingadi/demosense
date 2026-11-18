@@ -24,3 +24,93 @@ export type PostTypeKey =
   | "COMMUNITY_KNOWLEDGE"
   | "DISCUSSION";
 
+export const POST_TYPES: Record<
+  PostTypeKey,
+  { label: string; short: string; icon: LucideIcon; bg: string; fg: string; blurb: string; minRole?: string }
+> = {
+  CONDITION_REPORT: {
+    label: "Condition report",
+    short: "Report",
+    icon: AlertTriangle,
+    bg: "var(--t-sky)",
+    fg: "#0a3d91",
+    blurb: "Something happening locally that leadership should know about.",
+  },
+  IMPACT_STORY: {
+    label: "Impact story",
+    short: "Story",
+    icon: MessageSquareQuote,
+    bg: "var(--t-red)",
+    fg: "#9b1424",
+    blurb: "A personal account — mistreatment by an employer, insurer or provider, or how a policy affected you.",
+  },
+  OPPOSITION: {
+    label: "Opposition sighting",
+    short: "Opposition",
+    icon: Megaphone,
+    bg: "var(--t-purple)",
+    fg: "#4b2bb3",
+    blurb: "Attack mail, misleading ads, voter suppression or campaign conduct you've seen.",
+  },
+  SURVEY: {
+    label: "Survey",
+    short: "Survey",
+    icon: ClipboardList,
+    bg: "var(--t-sky)",
+    fg: "#0a3d91",
+    blurb: "Ask members questions; answers roll up automatically by county.",
+    minRole: "Club officers & up",
+  },
+  RFI: {
+    label: "Request for information",
+    short: "RFI",
+    icon: Search,
+    bg: "var(--ds-pale)",
+    fg: "var(--ds-blue)",
+    blurb: "Officials and staff asking members for stories and local facts.",
+    minRole: "County leaders & up",
+  },
+  POSITION_PAPER: {
+    label: "Position paper",
+    short: "Position",
+    icon: FileText,
+    bg: "var(--t-blue)",
+    fg: "var(--ds-blue)",
+    blurb: "A committee or caucus position on a policy topic.",
+    minRole: "Club officers & up",
+  },
+  CLUB_HEALTH: {
+    label: "Club health report",
+    short: "Club health",
+    icon: HeartPulse,
+    bg: "var(--t-blue)",
+    fg: "var(--ds-blue)",
+    blurb: "Monthly membership, attendance, officers, fundraising and volunteer hours.",
+    minRole: "Club officers",
+  },
+  HOWTO: {
+    label: "How-to guide",
+    short: "How-to",
+    icon: BookOpen,
+    bg: "var(--t-sky)",
+    fg: "#0a3d91",
+    blurb: "Canvassing scripts, GOTV checklists, meeting tips — share what works.",
+  },
+  COMMUNITY_KNOWLEDGE: {
+    label: "Community knowledge",
+    short: "Local know-how",
+    icon: Landmark,
+    bg: "var(--t-steel)",
+    fg: "var(--text)",
+    blurb: "Local history, major employers, landmarks and culture candidates should know.",
+  },
+  DISCUSSION: {
+    label: "Discussion",
+    short: "Discussion",
+    icon: MessageCircle,
+    bg: "var(--surface-2)",
+    fg: "var(--text)",
+    blurb: "Open conversation with your club, county or caucus.",
+  },
+};
+
