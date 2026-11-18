@@ -46,3 +46,15 @@ function formatDetail(detail: unknown): string {
 const BASE = "/api";
 let refreshing: Promise<boolean> | null = null;
 
+async function refreshSession(): Promise<boolean> {
+  refreshing ??= fetch(`${BASE}/auth/refresh`, { method: "POST", credentials: "include" })
+    .then((r) => r.ok)
+    .catch(() => false)
+    .finally(() => {
+      setTimeout(() => (refreshing = null), 0);
+    });
+  return refreshing;
+}
+
+type Query = Record<string, string | number | boolean | null | undefined>;
+
