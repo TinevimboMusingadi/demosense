@@ -114,3 +114,16 @@ export const POST_TYPES: Record<
   },
 };
 
+export const ISSUE_TAGS = [
+  "Economy",
+  "Health care",
+  "Schools",
+  "Local business",
+  "Jobs & workforce",
+  "Infrastructure",
+  "Housing",
+  "Voting rights",
+  "Environment",
+  "Other",
+] as const;
+
