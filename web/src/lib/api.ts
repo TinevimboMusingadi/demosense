@@ -67,3 +67,22 @@ export function qs(params: Query = {}): string {
   return s ? `?${s}` : "";
 }
 
+export async function api<T>(path: string, init: RequestInit & { query?: Query; json?: unknown } = {}): Promise<T> {
+  const { query, json, ...rest } = init;
+  const req = (): Promise<Response> =>
+    fetch(`${BASE}${path}${qs(query)}`, {
+      credentials: "include",
+      ...rest,
+      headers: { ...(json !== undefined ? { "content-type": "application/json" } : {}), ...rest.headers },
+      body: json !== undefined ? JSON.stringify(json) : rest.body,
+    });
+  let res = await req();
+  // Access tokens are short-lived; transparently rotate the refresh token and retry once.
+  if (res.status === 401 && !path.startsWith("/auth/")) {
+    if (await refreshSession()) res = await req();
+  }
+  if (res.status === 204) return undefined as T;
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new ApiError(res.status, body?.detail ?? res.statusText);
+  return body as T;
+}
