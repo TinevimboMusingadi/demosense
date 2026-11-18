@@ -142,3 +142,6 @@ export const TAG_COLORS: Record<string, string> = {
   Other: "var(--series-other)",
 };
 
+// Single-hue sequential ramp for magnitude on the county map (low -> high; dark mode has its own steps).
+export const SEQ_RAMP = [1, 2, 3, 4, 5, 6, 7].map((i) => `var(--seq-${i})`);
+
