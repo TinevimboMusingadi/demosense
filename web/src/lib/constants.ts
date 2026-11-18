@@ -145,3 +145,10 @@ export const TAG_COLORS: Record<string, string> = {
 // Single-hue sequential ramp for magnitude on the county map (low -> high; dark mode has its own steps).
 export const SEQ_RAMP = [1, 2, 3, 4, 5, 6, 7].map((i) => `var(--seq-${i})`);
 
+export const SEVERITY: Record<string, { label: string; bg: string; fg: string }> = {
+  low: { label: "Low", bg: "var(--t-blue)", fg: "var(--ds-blue)" },
+  medium: { label: "Medium", bg: "var(--t-warn)", fg: "#7a5200" },
+  high: { label: "High", bg: "#FFD3B5", fg: "#8a3a00" },
+  critical: { label: "Critical", bg: "var(--flag-red)", fg: "#ffffff" },
+};
+
