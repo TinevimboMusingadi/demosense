@@ -6,3 +6,12 @@ import { api, ApiError, type Comment, type Community, type Feed, type Post, type
 
 const noop = () => () => {};
 
+/** false on the server and during hydration, true afterwards. */
+export function useHydrated() {
+  return useSyncExternalStore(noop, () => true, () => false);
+}
+
+/**
+ * The signed-in user. Until hydration completes it always reports "pending", so streamed sections that
+ * hydrate after the user was already fetched still match the server-rendered HTML.
+ */
