@@ -19,3 +19,11 @@ export function pctChange(cur: number, prev?: number | null): number | null {
   return Math.round(((cur - prev) / prev) * 100);
 }
 
+export function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
