@@ -127,3 +127,18 @@ export const ISSUE_TAGS = [
   "Other",
 ] as const;
 
+// Categorical chart palette: the validated 8-slot order (see globals.css --series-N), assigned to
+// issues in a fixed order so an issue keeps its colour on every chart. Remaining issues fold into Other.
+export const TAG_COLORS: Record<string, string> = {
+  Economy: "var(--series-1)",
+  "Health care": "var(--series-2)",
+  Schools: "var(--series-3)",
+  "Local business": "var(--series-4)",
+  "Jobs & workforce": "var(--series-5)",
+  Infrastructure: "var(--series-6)",
+  Housing: "var(--series-7)",
+  "Voting rights": "var(--series-8)",
+  Environment: "var(--series-other)",
+  Other: "var(--series-other)",
+};
+
