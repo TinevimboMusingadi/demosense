@@ -152,3 +152,13 @@ export const SEVERITY: Record<string, { label: string; bg: string; fg: string }>
   critical: { label: "Critical", bg: "var(--flag-red)", fg: "#ffffff" },
 };
 
+export const ROLE_LABELS: Record<string, string> = {
+  MEMBER: "Member",
+  CLUB_OFFICER: "Club officer",
+  COUNTY: "County leader",
+  STATE: "State leader",
+  NATIONAL: "National",
+  ADMIN: "Admin",
+};
+
+export const ROLE_RANK = ["MEMBER", "CLUB_OFFICER", "COUNTY", "STATE", "NATIONAL", "ADMIN"];
