@@ -31,3 +31,18 @@ export class ApiError extends Error {
   }
 }
 
+function formatDetail(detail: unknown): string {
+  if (Array.isArray(detail)) {
+    return detail
+      .map((d) => {
+        const loc = Array.isArray(d?.loc) ? d.loc.filter((x: unknown) => x !== "body").join(" → ") : "";
+        return loc ? `${loc}: ${d.msg}` : d?.msg;
+      })
+      .join("; ");
+  }
+  return "Something went wrong";
+}
+
+const BASE = "/api";
+let refreshing: Promise<boolean> | null = null;
+
