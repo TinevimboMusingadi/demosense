@@ -162,3 +162,5 @@ export const ROLE_LABELS: Record<string, string> = {
 };
 
 export const ROLE_RANK = ["MEMBER", "CLUB_OFFICER", "COUNTY", "STATE", "NATIONAL", "ADMIN"];
+export const hasRole = (role: string | undefined, min: string) =>
+  !!role && ROLE_RANK.indexOf(role) >= ROLE_RANK.indexOf(min);
