@@ -58,3 +58,12 @@ async function refreshSession(): Promise<boolean> {
 
 type Query = Record<string, string | number | boolean | null | undefined>;
 
+export function qs(params: Query = {}): string {
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null && v !== "") sp.set(k, String(v));
+  }
+  const s = sp.toString();
+  return s ? `?${s}` : "";
+}
+
