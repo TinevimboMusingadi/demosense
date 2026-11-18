@@ -27,3 +27,6 @@ export function initials(name: string): string {
     .join("");
 }
 
+export function prettyEnum(s: string): string {
+  return s.replace(/_/g, " ").toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
+}
