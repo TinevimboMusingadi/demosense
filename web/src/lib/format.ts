@@ -14,3 +14,8 @@ export function compact(n: number): string {
   return new Intl.NumberFormat(undefined, { notation: n >= 10000 ? "compact" : "standard" }).format(n);
 }
 
+export function pctChange(cur: number, prev?: number | null): number | null {
+  if (prev === undefined || prev === null || prev === 0) return null;
+  return Math.round(((cur - prev) / prev) * 100);
+}
+
