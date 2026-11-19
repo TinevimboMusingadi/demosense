@@ -41,3 +41,11 @@ function useMeQuery() {
   });
 }
 
+export function useCommunities(kind?: string) {
+  return useQuery({
+    queryKey: ["communities", kind ?? "all"],
+    queryFn: () => api<Community[]>("/communities", { query: { kind } }),
+    staleTime: 5 * 60_000,
+  });
+}
+
