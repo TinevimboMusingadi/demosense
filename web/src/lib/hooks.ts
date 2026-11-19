@@ -21,3 +21,23 @@ export function useMe() {
   return hydrated ? q : { ...q, data: undefined, isPending: true as const };
 }
 
+function useMeQuery() {
+  return useQuery<User | null>({
+    queryKey: ["me"],
+    queryFn: async () => {
+      try {
+        return await api<User>("/auth/me");
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          // Access token may simply have expired: try a refresh once.
+          const r = await fetch("/api/auth/refresh", { method: "POST", credentials: "include" });
+          if (r.ok) return api<User>("/auth/me");
+          return null;
+        }
+        throw e;
+      }
+    },
+    staleTime: 60_000,
+  });
+}
+
