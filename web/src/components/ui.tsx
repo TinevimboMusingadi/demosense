@@ -31,3 +31,15 @@ export function CommunityIcon({ name, color, size = 28 }: { name: string; color:
   );
 }
 
+export function TypeBadge({ type, size = "sm" }: { type: string; size?: "sm" | "md" }) {
+  const t = POST_TYPES[type as PostTypeKey];
+  if (!t) return null;
+  const Icon = t.icon;
+  return (
+    <span className={clsx("chip", size === "md" && "text-sm")} style={{ background: t.bg, color: t.fg }}>
+      <Icon size={size === "md" ? 14 : 12} strokeWidth={2.5} />
+      {t.short}
+    </span>
+  );
+}
+
