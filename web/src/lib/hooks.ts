@@ -68,3 +68,7 @@ export function useFeed(params: FeedParams) {
   });
 }
 
+export function usePost(id: number) {
+  return useQuery({ queryKey: ["post", id], queryFn: () => api<Post>(`/posts/${id}`) });
+}
+
