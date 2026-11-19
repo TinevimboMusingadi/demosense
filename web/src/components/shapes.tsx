@@ -40,3 +40,15 @@ export function ShapeCluster({ className }: Props) {
   );
 }
 
+export function StarRow({ className }: Props) {
+  return (
+    <svg viewBox="0 0 96 32" className={className} aria-hidden="true">
+      <g stroke="var(--ink)" strokeWidth="2.2" strokeLinejoin="round">
+        <Star x={16} y={17} size={1.4} fill="var(--ds-blue)" />
+        <Star x={48} y={17} size={1.4} fill="var(--star)" />
+        <Star x={80} y={17} size={1.4} fill="var(--flag-red)" />
+      </g>
+    </svg>
+  );
+}
+
