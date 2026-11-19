@@ -52,3 +52,21 @@ export function StarRow({ className }: Props) {
   );
 }
 
+export function Logo({ className, withWord = true }: Props & { withWord?: boolean }) {
+  return (
+    <span className={`inline-flex items-center gap-2 ${className ?? ""}`}>
+      <svg viewBox="0 0 40 40" className="h-9 w-9 shrink-0" aria-hidden="true">
+        <rect x="2" y="2" width="36" height="36" rx="11" fill="var(--ds-blue)" stroke="var(--ink)" strokeWidth="2.5" />
+        {/* a "pulse" line: information flowing up from the grassroots */}
+        <path d="M8 24 h6 l3 -8 l5 14 l4 -10 l2 4 h4" fill="none" stroke="#fff" strokeWidth="3"
+          strokeLinecap="round" strokeLinejoin="round" />
+        <path d={STAR} transform="translate(30.5 10.5) scale(0.55)" fill="var(--flag-red)" stroke="#fff" strokeWidth="2" />
+      </svg>
+      {withWord && (
+        <span className="text-xl font-bold tracking-tight">
+          Demo<span className="text-blue">Sense</span>
+        </span>
+      )}
+    </span>
+  );
+}
