@@ -76,3 +76,14 @@ export function useComments(postId: number) {
   return useQuery({ queryKey: ["comments", postId], queryFn: () => api<Comment[]>(`/posts/${postId}/comments`) });
 }
 
+export function useVote() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { post_id?: number; comment_id?: number; value: -1 | 0 | 1 }) =>
+      api<{ score: number; my_vote: number }>("/votes", { method: "POST", json: v }),
+    onSuccess: (_res, v) => {
+      if (v.post_id) qc.invalidateQueries({ queryKey: ["post", v.post_id] });
+    },
+  });
+}
+
