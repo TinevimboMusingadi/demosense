@@ -19,3 +19,15 @@ export function Avatar({ name, color, size = 32 }: { name: string; color: string
   );
 }
 
+export function CommunityIcon({ name, color, size = 28 }: { name: string; color: string; size?: number }) {
+  return (
+    <span
+      className="inline-flex shrink-0 items-center justify-center rounded-[10px] border-2 border-ink font-bold text-white"
+      style={{ width: size, height: size, background: color, fontSize: size * 0.42 }}
+      aria-hidden="true"
+    >
+      {name.replace(/^(The|County of)\s+/i, "")[0]}
+    </span>
+  );
+}
+
