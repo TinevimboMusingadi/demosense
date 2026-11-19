@@ -72,3 +72,7 @@ export function usePost(id: number) {
   return useQuery({ queryKey: ["post", id], queryFn: () => api<Post>(`/posts/${id}`) });
 }
 
+export function useComments(postId: number) {
+  return useQuery({ queryKey: ["comments", postId], queryFn: () => api<Comment[]>(`/posts/${postId}/comments`) });
+}
+
