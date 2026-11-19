@@ -9,3 +9,34 @@ function Star({ x, y, size = 1, fill }: { x: number; y: number; size?: number; f
   return <path d={STAR} transform={`translate(${x} ${y}) scale(${size})`} fill={fill} />;
 }
 
+export function ShapeCluster({ className }: Props) {
+  return (
+    <svg viewBox="0 0 220 140" className={className} aria-hidden="true" fill="none">
+      <g stroke="var(--ink)" strokeWidth="3" strokeLinejoin="round">
+        {/* half-circle with stripes */}
+        <clipPath id="ds-half">
+          <path d="M18 120 a42 42 0 0 1 84 0 Z" />
+        </clipPath>
+        <g clipPath="url(#ds-half)" stroke="none">
+          <rect x="18" y="78" width="84" height="42" fill="var(--star)" />
+          {[84, 96, 108].map((y) => (
+            <rect key={y} x="18" y={y} width="84" height="6" fill="var(--flag-red)" />
+          ))}
+        </g>
+        <path d="M18 120 a42 42 0 0 1 84 0 Z" />
+        <rect x="112" y="18" width="46" height="46" rx="10" fill="var(--ds-blue)" transform="rotate(12 135 41)" />
+        <circle cx="186" cy="98" r="22" fill="var(--flag-red)" />
+        <circle cx="56" cy="34" r="13" fill="var(--ds-sky)" />
+        <Star x={150} y={112} size={1.5} fill="var(--star)" />
+        <Star x={186} y={98} size={1.1} fill="var(--star)" />
+      </g>
+      <g fill="var(--ink)">
+        <circle cx="196" cy="30" r="3" />
+        <circle cx="208" cy="30" r="3" />
+        <circle cx="196" cy="42" r="3" />
+        <circle cx="208" cy="42" r="3" />
+      </g>
+    </svg>
+  );
+}
+
