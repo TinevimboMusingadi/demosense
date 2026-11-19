@@ -59,3 +59,12 @@ export function useMyCommunities(enabled: boolean) {
 
 export type FeedParams = Record<string, string | number | undefined>;
 
+export function useFeed(params: FeedParams) {
+  return useInfiniteQuery({
+    queryKey: ["feed", params],
+    queryFn: ({ pageParam }) => api<Feed>("/posts", { query: { ...params, cursor: pageParam } }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => last.next_cursor ?? undefined,
+  });
+}
+
