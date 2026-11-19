@@ -87,3 +87,13 @@ export function useVote() {
   });
 }
 
+export function useLogout() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api<void>("/auth/logout", { method: "POST" }),
+    onSuccess: () => {
+      qc.setQueryData(["me"], null);
+      qc.invalidateQueries();
+    },
+  });
+}
