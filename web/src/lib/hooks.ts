@@ -15,3 +15,9 @@ export function useHydrated() {
  * The signed-in user. Until hydration completes it always reports "pending", so streamed sections that
  * hydrate after the user was already fetched still match the server-rendered HTML.
  */
+export function useMe() {
+  const hydrated = useHydrated();
+  const q = useMeQuery();
+  return hydrated ? q : { ...q, data: undefined, isPending: true as const };
+}
+
