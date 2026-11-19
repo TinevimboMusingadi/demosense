@@ -49,3 +49,13 @@ export function useCommunities(kind?: string) {
   });
 }
 
+export function useMyCommunities(enabled: boolean) {
+  return useQuery({
+    queryKey: ["communities", "mine"],
+    queryFn: () => api<Community[]>("/communities/mine"),
+    enabled,
+  });
+}
+
+export type FeedParams = Record<string, string | number | undefined>;
+
