@@ -78,3 +78,13 @@ export function PostSkeleton() {
   );
 }
 
+export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <div className="card-flat flex flex-col items-center gap-3 p-8 text-center">
+      <ShapeCluster className="h-20 w-32" />
+      <h3 className="text-lg font-bold">{title}</h3>
+      {children && <div className="max-w-md text-sm text-muted">{children}</div>}
+    </div>
+  );
+}
+
