@@ -63,3 +63,7 @@ export function TagChip({ tag, href }: { tag: string; href?: string }) {
   return href ? <Link href={href}>{inner}</Link> : inner;
 }
 
+export function Skeleton({ className }: { className?: string }) {
+  return <div className={clsx("animate-pulse rounded-xl bg-surface-2", className)} />;
+}
+
