@@ -53,3 +53,13 @@ export function SeverityBadge({ severity }: { severity?: string }) {
   );
 }
 
+export function TagChip({ tag, href }: { tag: string; href?: string }) {
+  const inner = (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-2 py-0.5 text-xs font-medium text-text">
+      <span className="h-2 w-2 rounded-full" style={{ background: TAG_COLORS[tag] ?? "var(--series-other)" }} />
+      {tag}
+    </span>
+  );
+  return href ? <Link href={href}>{inner}</Link> : inner;
+}
+
