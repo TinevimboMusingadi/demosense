@@ -96,3 +96,12 @@ export function ErrorBox({ error }: { error: unknown }) {
   );
 }
 
+export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="mb-3 flex items-center justify-between gap-2">
+      <h2 className="text-lg font-bold tracking-tight">{children}</h2>
+      {action}
+    </div>
+  );
+}
+
