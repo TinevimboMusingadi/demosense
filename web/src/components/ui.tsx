@@ -43,3 +43,13 @@ export function TypeBadge({ type, size = "sm" }: { type: string; size?: "sm" | "
   );
 }
 
+export function SeverityBadge({ severity }: { severity?: string }) {
+  if (!severity || !SEVERITY[severity]) return null;
+  const s = SEVERITY[severity];
+  return (
+    <span className="chip" style={{ background: s.bg, color: s.fg }}>
+      {s.label}
+    </span>
+  );
+}
+
