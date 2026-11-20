@@ -88,3 +88,11 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
   );
 }
 
+export function ErrorBox({ error }: { error: unknown }) {
+  return (
+    <div className="card-flat border-flag p-4 text-sm" role="alert" style={{ background: "var(--t-red)" }}>
+      {error instanceof Error ? error.message : "Something went wrong."}
+    </div>
+  );
+}
+
