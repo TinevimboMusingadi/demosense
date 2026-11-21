@@ -97,3 +97,53 @@ function SearchBox() {
   );
 }
 
+function UserMenu() {
+  const { data: me, isPending: isLoading } = useMe();
+  const logout = useLogout();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  if (isLoading) return <div className="h-9 w-24 animate-pulse rounded-full bg-surface-2" />;
+  if (!me)
+    return (
+      <Link href="/login" className="btn btn-primary">
+        <LogIn size={16} /> Sign in
+      </Link>
+    );
+  return (
+    <div className="relative">
+      <button
+        className="flex items-center gap-2 rounded-full border-2 border-transparent py-0.5 pr-2 pl-0.5 hover:border-ink"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+      >
+        <Avatar name={me.name} color={me.avatar_color} size={34} />
+        <span className="hidden text-left leading-tight lg:block">
+          <span className="block text-sm font-semibold">{me.name}</span>
+          <span className="block text-xs text-muted">{ROLE_LABELS[me.role]}</span>
+        </span>
+      </button>
+      {open && (
+        <div
+          className="card absolute right-0 z-50 mt-2 w-56 overflow-hidden p-1.5"
+          role="menu"
+          onMouseLeave={() => setOpen(false)}
+        >
+          <Link href={`/u/${me.id}`} className="block rounded-xl px-3 py-2 text-sm hover:bg-surface-2" onClick={() => setOpen(false)}>
+            My profile
+          </Link>
+          <Link href="/settings" className="block rounded-xl px-3 py-2 text-sm hover:bg-surface-2" onClick={() => setOpen(false)}>
+            Edit profile & expertise
+          </Link>
+          <button
+            className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm hover:bg-surface-2"
+            onClick={() => logout.mutate(undefined, { onSuccess: () => router.push("/") })}
+          >
+            <LogOut size={14} /> Sign out
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
