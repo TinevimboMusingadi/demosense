@@ -44,3 +44,35 @@ const TABS = [
   { href: "/directory", label: "People", icon: Users },
 ];
 
+function ThemeToggle() {
+  const [theme, setTheme] = useState<"light" | "dark" | null>(null);
+  useEffect(() => {
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem("ds-theme");
+    } catch {}
+    const initial =
+      saved === "light" || saved === "dark"
+        ? saved
+        : window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+    document.documentElement.dataset.theme = initial;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reading the browser preference on mount
+    setTheme(initial);
+  }, []);
+  const toggle = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem("ds-theme", next);
+    } catch {}
+    setTheme(next);
+  };
+  return (
+    <button className="btn btn-ghost !px-2.5" onClick={toggle} aria-label="Toggle dark mode">
+      {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+    </button>
+  );
+}
+
