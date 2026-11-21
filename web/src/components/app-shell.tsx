@@ -25,3 +25,14 @@ import { useCommunities, useLogout, useMe, useMyCommunities } from "@/lib/hooks"
 import { Logo } from "./shapes";
 import { Avatar, CommunityIcon } from "./ui";
 
+const NAV = [
+  { href: "/", label: "Home feed", icon: Home },
+  { href: "/dashboard", label: "Leadership dashboard", icon: BarChart3 },
+  { href: "/surveys", label: "Surveys", icon: ClipboardList },
+  { href: "/opposition", label: "Opposition watch", icon: Megaphone },
+  { href: "/library", label: "How-to library", icon: BookOpen },
+  { href: "/directory", label: "Expertise directory", icon: Users },
+  { href: "/calendar", label: "Calendar", icon: CalendarDays },
+  { href: "/help", label: "Help center", icon: LifeBuoy },
+];
+
