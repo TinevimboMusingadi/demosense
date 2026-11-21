@@ -147,3 +147,27 @@ function UserMenu() {
   );
 }
 
+function NavSection({ title, items, pathname }: {
+  title: string; items?: { slug: string; name: string; color: string }[]; pathname: string;
+}) {
+  if (!items || items.length === 0) return null;
+  return (
+    <div className="mt-5">
+      <div className="mb-1.5 px-3 text-xs font-bold tracking-wider text-muted uppercase">{title}</div>
+      {items.map((c) => (
+        <Link
+          key={c.slug}
+          href={`/d/${c.slug}`}
+          className={clsx(
+            "flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-sm hover:bg-surface-2",
+            pathname === `/d/${c.slug}` && "bg-surface-2 font-semibold",
+          )}
+        >
+          <CommunityIcon name={c.name} color={c.color} size={22} />
+          <span className="truncate">{c.name}</span>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
