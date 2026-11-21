@@ -36,3 +36,11 @@ const NAV = [
   { href: "/help", label: "Help center", icon: LifeBuoy },
 ];
 
+const TABS = [
+  { href: "/", label: "Home", icon: Home },
+  { href: "/dashboard", label: "Dashboard", icon: BarChart3 },
+  { href: "/submit", label: "Post", icon: Plus },
+  { href: "/surveys", label: "Surveys", icon: ClipboardList },
+  { href: "/directory", label: "People", icon: Users },
+];
+
