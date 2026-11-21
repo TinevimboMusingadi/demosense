@@ -76,3 +76,24 @@ function ThemeToggle() {
   );
 }
 
+function SearchBox() {
+  const router = useRouter();
+  const [q, setQ] = useState("");
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (q.trim()) router.push(`/search?q=${encodeURIComponent(q.trim())}`);
+  };
+  return (
+    <form onSubmit={submit} className="relative hidden w-full max-w-md md:block" role="search">
+      <Search size={16} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" />
+      <input
+        className="input !rounded-full !py-2 !pl-10"
+        placeholder="Search reports, stories, clubs…"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        aria-label="Search DemoSense"
+      />
+    </form>
+  );
+}
+
