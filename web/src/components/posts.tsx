@@ -133,3 +133,66 @@ export function PostMeta({ post }: { post: Post }) {
   );
 }
 
+export function PostCard({ post }: { post: Post }) {
+  const s = post.structured as Record<string, unknown>;
+  const qc = useQueryClient();
+  return (
+    <article className="card card-hover flex gap-1 p-3 sm:gap-3 sm:p-4">
+      <div className="pt-0.5">
+        <VoteButtons score={post.score} myVote={post.my_vote} postId={post.id} />
+      </div>
+      <div className="min-w-0 flex-1 space-y-1.5">
+        <PostMeta post={post} />
+        <div className="flex flex-wrap items-center gap-1.5">
+          <TypeBadge type={post.type} />
+          {post.type === "CONDITION_REPORT" && <SeverityBadge severity={s.severity as string} />}
+          {post.type === "OPPOSITION" && s.voter_suppression === true && (
+            <span className="chip" style={{ background: "var(--flag-red)", color: "#fff" }}>
+              Voter suppression
+            </span>
+          )}
+          {post.status && (
+            <span
+              className="chip"
+              style={{
+                background: post.status === "OPEN" ? "var(--flag-red)" : "var(--t-blue)",
+                color: post.status === "OPEN" ? "#fff" : "var(--ds-blue)",
+              }}
+            >
+              {post.status === "OPEN" ? "Needs answers" : prettyEnum(post.status)}
+            </span>
+          )}
+        </div>
+        <Link
+          href={post.type === "SURVEY" && post.survey_id ? `/surveys/${post.survey_id}` : `/post/${post.id}`}
+          onClick={() => qc.setQueryData(["post", post.id], post)}
+          className="block"
+        >
+          <h3 className="text-[1.08rem] leading-snug font-bold tracking-tight hover:text-blue">{post.title}</h3>
+          {post.body && <p className="mt-1 line-clamp-2 text-sm text-muted">{post.body}</p>}
+        </Link>
+        <StructuredLine post={post} />
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          {post.issue_tags.map((t) => (
+            <TagChip key={t} tag={t} href={`/?tag=${encodeURIComponent(t)}`} />
+          ))}
+          <Link
+            href={`/post/${post.id}`}
+            className="ml-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-muted hover:bg-surface-2"
+          >
+            <MessageSquare size={14} /> {post.comment_count}
+            <span className="hidden sm:inline">comments</span>
+          </Link>
+          <button
+            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-muted hover:bg-surface-2"
+            onClick={() => navigator.clipboard?.writeText(`${location.origin}/post/${post.id}`)}
+            aria-label="Copy link"
+          >
+            <Share2 size={14} />
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
