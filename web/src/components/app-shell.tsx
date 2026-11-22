@@ -171,3 +171,19 @@ function NavSection({ title, items, pathname }: {
   );
 }
 
+function CommunityList() {
+  const { data: me } = useMe();
+  const mine = useMyCommunities(!!me);
+  const counties = useCommunities("COUNTY");
+  const caucuses = useCommunities("CAUCUS");
+  const pathname = usePathname();
+  return (
+    <>
+      <NavSection pathname={pathname} title="Your communities" items={mine.data} />
+      <NavSection pathname={pathname} title="State" items={[{ slug: "california", name: "California Democrats", color: "#0015BC" }]} />
+      <NavSection pathname={pathname} title="Caucuses" items={caucuses.data} />
+      <NavSection pathname={pathname} title="Counties" items={counties.data} />
+    </>
+  );
+}
+
