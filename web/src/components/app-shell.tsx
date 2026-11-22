@@ -187,3 +187,29 @@ function CommunityList() {
   );
 }
 
+function LeftNav() {
+  const pathname = usePathname();
+  return (
+    <nav className="sticky top-[72px] hidden h-[calc(100vh-80px)] w-64 shrink-0 overflow-y-auto pr-2 pb-8 lg:block" aria-label="Main">
+      {NAV.map(({ href, label, icon: Icon }) => {
+        const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+        return (
+          <Link
+            key={href}
+            href={href}
+            className={clsx(
+              "flex items-center gap-3 rounded-full px-3 py-2 text-[0.95rem] font-medium",
+              active ? "border-2 border-ink bg-blue text-on-blue shadow-hard-sm" : "border-2 border-transparent hover:bg-surface-2",
+            )}
+          >
+            <Icon size={18} /> {label}
+          </Link>
+        );
+      })}
+      <Suspense>
+        <CommunityList />
+      </Suspense>
+    </nav>
+  );
+}
+
