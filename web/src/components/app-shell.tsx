@@ -243,3 +243,40 @@ function BottomTabs() {
   );
 }
 
+export function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <header className="sticky top-0 z-40 border-b-2 border-ink bg-surface">
+        <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-3 px-4">
+          <Link href="/" aria-label="DemoSense home" className="shrink-0">
+            <Logo />
+          </Link>
+          <div className="flex flex-1 justify-center">
+            <Suspense>
+              <SearchBox />
+            </Suspense>
+          </div>
+          <Link href="/search" className="btn btn-ghost !px-2.5 md:hidden" aria-label="Search">
+            <Search size={18} />
+          </Link>
+          <Link href="/submit" className="btn btn-red hidden sm:inline-flex">
+            <Plus size={16} strokeWidth={3} /> Create
+          </Link>
+          <ThemeToggle />
+          <Suspense>
+            <UserMenu />
+          </Suspense>
+        </div>
+      </header>
+      <div className="mx-auto flex max-w-[1400px] gap-6 px-4 pt-5 pb-28 lg:pb-12">
+        <Suspense fallback={<div className="hidden w-64 shrink-0 lg:block" />}>
+          <LeftNav />
+        </Suspense>
+        <main className="min-w-0 flex-1">{children}</main>
+      </div>
+      <Suspense>
+        <BottomTabs />
+      </Suspense>
+    </>
+  );
+}
