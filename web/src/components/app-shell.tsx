@@ -213,3 +213,33 @@ function LeftNav() {
   );
 }
 
+function BottomTabs() {
+  const pathname = usePathname();
+  return (
+    <nav
+      className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-ink bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+      aria-label="Tabs"
+    >
+      <div className="mx-auto flex max-w-lg justify-around">
+        {TABS.map(({ href, label, icon: Icon }) => {
+          const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+          const isPost = href === "/submit";
+          return (
+            <Link key={href} href={href} className="flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-semibold">
+              <span
+                className={clsx(
+                  "flex h-8 w-12 items-center justify-center rounded-full",
+                  isPost ? "border-2 border-ink bg-flag text-white" : active ? "bg-pale text-blue" : "text-muted",
+                )}
+              >
+                <Icon size={19} strokeWidth={2.4} />
+              </span>
+              <span className={active ? "text-blue" : "text-muted"}>{label}</span>
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
