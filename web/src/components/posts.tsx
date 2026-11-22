@@ -102,3 +102,34 @@ function StructuredLine({ post }: { post: Post }) {
   return <div className="text-xs font-medium text-muted">{bits.join(" · ")}</div>;
 }
 
+export function PostMeta({ post }: { post: Post }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+      <Link href={`/d/${post.community.slug}`} className="flex items-center gap-1.5 font-bold text-text hover:underline">
+        <CommunityIcon name={post.community.name} color={post.community.color} size={20} />
+        d/{post.community.slug}
+      </Link>
+      <span aria-hidden>·</span>
+      {post.author ? (
+        <Link href={`/u/${post.author.id}`} className="hover:underline">
+          {post.author.name}
+        </Link>
+      ) : (
+        <span className="inline-flex items-center gap-1">
+          <EyeOff size={12} /> Anonymous
+        </span>
+      )}
+      <span aria-hidden>·</span>
+      <time dateTime={post.created_at}>{timeAgo(post.created_at)}</time>
+      {post.county && (
+        <>
+          <span aria-hidden>·</span>
+          <span className="inline-flex items-center gap-0.5">
+            <MapPin size={12} /> {post.county.name} Co.
+          </span>
+        </>
+      )}
+    </div>
+  );
+}
+
