@@ -14,3 +14,10 @@ export const metadata: Metadata = {
     "The Democratic Information System: clubs and members file structured reports, stories and surveys that roll up instantly to county, state and national leadership.",
 };
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#131a36" },
+  ],
+};
+
