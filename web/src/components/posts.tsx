@@ -76,3 +76,29 @@ export function VoteButtons({
   );
 }
 
+function StructuredLine({ post }: { post: Post }) {
+  const s = post.structured as Record<string, unknown>;
+  const bits: string[] = [];
+  if (post.type === "CONDITION_REPORT") {
+    if (s.affected_people) bits.push(`~${compact(Number(s.affected_people))} people affected`);
+    if (s.trend) bits.push(`trend: ${s.trend}`);
+  } else if (post.type === "OPPOSITION") {
+    if (s.medium) bits.push(prettyEnum(String(s.medium)));
+    if (s.target_audience) bits.push(`targets ${s.target_audience}`);
+    if (s.sponsor) bits.push(`by ${s.sponsor}`);
+  } else if (post.type === "IMPACT_STORY" && s.impacted_by) {
+    bits.push(`impacted by ${prettyEnum(String(s.impacted_by))}`);
+  } else if (post.type === "RFI" && s.requested_by) {
+    bits.push(`from ${s.requested_by}`);
+    if (s.due_date) bits.push(`due ${new Date(String(s.due_date)).toLocaleDateString()}`);
+  } else if (post.type === "HOWTO" && s.category) {
+    bits.push(prettyEnum(String(s.category)));
+  } else if (post.type === "COMMUNITY_KNOWLEDGE" && s.town) {
+    bits.push(`${s.town} · ${prettyEnum(String(s.topic))}`);
+  } else if (post.type === "CLUB_HEALTH") {
+    bits.push(`${s.membership} members · ${s.attendance} attending · ${s.volunteer_hours} volunteer hrs`);
+  }
+  if (!bits.length) return null;
+  return <div className="text-xs font-medium text-muted">{bits.join(" · ")}</div>;
+}
+
