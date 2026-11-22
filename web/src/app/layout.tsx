@@ -21,3 +21,18 @@ export const viewport: Viewport = {
   ],
 };
 
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+      <body>
+        {/* Apply the saved theme before paint to avoid a flash. */}
+        <Script id="ds-theme" strategy="beforeInteractive">
+          {`try{var t=localStorage.getItem('ds-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`}
+        </Script>
+        <Providers>
+          <AppShell>{children}</AppShell>
+        </Providers>
+      </body>
+    </html>
+  );
+}
