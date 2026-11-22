@@ -8,3 +8,9 @@ import "./globals.css";
 const sans = Google_Sans({ subsets: ["latin"], variable: "--font-google-sans", display: "swap" });
 const mono = Google_Sans_Code({ subsets: ["latin"], variable: "--font-google-sans-code", display: "swap" });
 
+export const metadata: Metadata = {
+  title: { default: "DemoSense", template: "%s · DemoSense" },
+  description:
+    "The Democratic Information System: clubs and members file structured reports, stories and surveys that roll up instantly to county, state and national leadership.",
+};
+
