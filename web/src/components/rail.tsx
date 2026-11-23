@@ -22,3 +22,27 @@ export function RailCard({ title, icon, children, accent = "var(--ds-blue)" }: {
   );
 }
 
+export function AboutCard() {
+  const { data: me } = useMe();
+  return (
+    <section className="card dot-grid overflow-hidden p-4">
+      <StarRow className="mb-2 h-7 w-20" />
+      <h2 className="text-lg font-bold">Every voice, rolled up.</h2>
+      <p className="mt-1 text-sm text-muted">
+        Clubs and members file structured reports, stories and surveys. DemoSense rolls them up by county and issue so
+        leadership knows what&apos;s happening by the next morning — no inbox required.
+      </p>
+      {!me && (
+        <div className="mt-3 flex gap-2">
+          <Link href="/register" className="btn btn-primary btn-sm">
+            Join DemoSense
+          </Link>
+          <Link href="/login" className="btn btn-sm">
+            Sign in
+          </Link>
+        </div>
+      )}
+    </section>
+  );
+}
+
