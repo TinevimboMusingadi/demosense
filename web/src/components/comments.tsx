@@ -80,3 +80,70 @@ export function CommentForm({ postId, parentId, onDone }: { postId: number; pare
   );
 }
 
+function CommentNode({ node, postId }: { node: Node; postId: number }) {
+  const [replying, setReplying] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  return (
+    <div className="relative">
+      <div className="flex gap-2.5">
+        <div className="flex flex-col items-center">
+          {node.author ? (
+            <Avatar name={node.author.name} color={node.author.avatar_color} size={28} />
+          ) : (
+            <span className="h-7 w-7 rounded-full bg-surface-2" />
+          )}
+          {!collapsed && node.children.length > 0 && (
+            <button
+              className="mt-1 w-4 flex-1 cursor-pointer border-l-2 border-line hover:border-blue"
+              style={{ marginLeft: 8 }}
+              onClick={() => setCollapsed(true)}
+              aria-label="Collapse thread"
+            />
+          )}
+        </div>
+        <div className="min-w-0 flex-1 pb-3">
+          <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted">
+            {node.author ? (
+              <Link href={`/u/${node.author.id}`} className="font-bold text-text hover:underline">
+                {node.author.name}
+              </Link>
+            ) : (
+              <span>[deleted]</span>
+            )}
+            <span>· {timeAgo(node.created_at)}</span>
+            {collapsed && (
+              <button className="font-semibold text-blue" onClick={() => setCollapsed(false)}>
+                [+{node.children.length} replies]
+              </button>
+            )}
+          </div>
+          <p className="mt-0.5 text-[0.95rem] whitespace-pre-wrap">{node.body}</p>
+          <div className="mt-1 flex items-center gap-2">
+            <VoteButtons score={node.score} myVote={node.my_vote} commentId={node.id} vertical={false} />
+            {!node.is_deleted && (
+              <button
+                className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold text-muted hover:bg-surface-2"
+                onClick={() => setReplying((r) => !r)}
+              >
+                <MessageSquare size={13} /> Reply
+              </button>
+            )}
+          </div>
+          {replying && (
+            <div className="mt-2">
+              <CommentForm postId={postId} parentId={node.id} onDone={() => setReplying(false)} />
+            </div>
+          )}
+          {!collapsed && node.children.length > 0 && (
+            <div className="mt-3">
+              {node.children.map((c) => (
+                <CommentNode key={c.id} node={c} postId={postId} />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
