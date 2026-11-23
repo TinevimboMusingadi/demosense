@@ -102,3 +102,6 @@ export function TrendingCard({ scope = "state:CA" }: { scope?: string }) {
   );
 }
 
+export function Rail({ children }: { children?: ReactNode }) {
+  return <aside className="hidden w-80 shrink-0 space-y-4 xl:block">{children}</aside>;
+}
