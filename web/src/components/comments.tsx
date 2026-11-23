@@ -147,3 +147,23 @@ function CommentNode({ node, postId }: { node: Node; postId: number }) {
   );
 }
 
+export function CommentTree({ postId }: { postId: number }) {
+  const { data, isLoading, error } = useComments(postId);
+  const tree = useMemo(() => buildTree(data ?? []), [data]);
+  if (isLoading)
+    return (
+      <div className="space-y-3">
+        <Skeleton className="h-12" />
+        <Skeleton className="h-12" />
+      </div>
+    );
+  if (error) return <ErrorBox error={error} />;
+  if (!tree.length) return <p className="py-4 text-center text-sm text-muted">No comments yet. Start the conversation.</p>;
+  return (
+    <div>
+      {tree.map((n) => (
+        <CommentNode key={n.id} node={n} postId={postId} />
+      ))}
+    </div>
+  );
+}
