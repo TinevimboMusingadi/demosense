@@ -46,3 +46,30 @@ export function AboutCard() {
   );
 }
 
+export function AlertsCard({ county }: { county?: string }) {
+  const { data: me } = useMe();
+  const alerts = useQuery({
+    queryKey: ["alerts", county ?? "CA"],
+    queryFn: () => api<Alert[]>("/dashboard/alerts", { query: { county, limit: 5 } }),
+    enabled: !!me,
+  });
+  if (!me || !alerts.data?.length) return null;
+  return (
+    <RailCard title="Needs attention" icon={<AlertTriangle size={16} />} accent="var(--flag-red)">
+      <ul className="space-y-3">
+        {alerts.data.slice(0, 5).map((a) => (
+          <li key={a.id} className="text-sm">
+            <Link href={a.post_id ? `/post/${a.post_id}` : "/dashboard"} className="font-semibold hover:text-blue">
+              {a.title}
+            </Link>
+            <div className="text-xs text-muted">
+              {a.county?.name ? `${a.county.name} Co. · ` : ""}
+              {timeAgo(a.created_at)}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </RailCard>
+  );
+}
+
