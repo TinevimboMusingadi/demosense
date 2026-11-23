@@ -73,3 +73,32 @@ export function AlertsCard({ county }: { county?: string }) {
   );
 }
 
+export function TrendingCard({ scope = "state:CA" }: { scope?: string }) {
+  const { data: me } = useMe();
+  const s = useQuery({
+    queryKey: ["summary-latest", scope],
+    queryFn: () => api<Summary | null>("/summaries/latest", { query: { scope } }),
+    enabled: !!me,
+  });
+  const keywords = (s.data?.keywords as { term: string; docs: number }[] | undefined) ?? [];
+  if (!me || !keywords.length) return null;
+  return (
+    <RailCard title="What people are saying" icon={<TrendingUp size={16} />} accent="var(--navy-fill)">
+      <div className="flex flex-wrap gap-1.5">
+        {keywords.slice(0, 14).map((k) => (
+          <Link
+            key={k.term}
+            href={`/search?q=${encodeURIComponent(k.term)}`}
+            className="rounded-full border-[1.5px] border-ink bg-surface px-2.5 py-0.5 text-xs font-semibold hover:bg-pale"
+          >
+            {k.term} <span className="font-mono text-muted">{k.docs}</span>
+          </Link>
+        ))}
+      </div>
+      <Link href="/dashboard" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-blue hover:underline">
+        <Sparkles size={12} /> Read the morning brief
+      </Link>
+    </RailCard>
+  );
+}
+
