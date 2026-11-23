@@ -202,3 +202,82 @@ const SORTS = [
   { key: "top", label: "Top" },
 ] as const;
 
+/** Feed with Reddit-style sort + filter controls, all kept in the URL so views are shareable. */
+export function FeedView({ base = {}, showTypeFilter = true }: { base?: FeedParams; showTypeFilter?: boolean }) {
+  const sp = useSearchParams();
+  const router = useRouter();
+  const sort = sp.get("sort") ?? "hot";
+  const type = sp.get("type") ?? undefined;
+  const tag = sp.get("tag") ?? undefined;
+  const params: FeedParams = { sort, t: sort === "top" ? "month" : undefined, type, tag, ...base };
+  const feed = useFeed(params);
+
+  const set = (k: string, v?: string) => {
+    const next = new URLSearchParams(sp.toString());
+    if (v) next.set(k, v);
+    else next.delete(k);
+    router.replace(`?${next.toString()}`, { scroll: false });
+  };
+
+  const items = feed.data?.pages.flatMap((p) => p.items) ?? [];
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="seg" role="tablist" aria-label="Sort">
+          {SORTS.map((s) => (
+            <button key={s.key} data-active={sort === s.key} onClick={() => set("sort", s.key)} role="tab" aria-selected={sort === s.key}>
+              {s.label}
+            </button>
+          ))}
+        </div>
+        {showTypeFilter && (
+          <select
+            className="input !w-auto !rounded-full !py-1.5 text-sm"
+            value={type ?? ""}
+            onChange={(e) => set("type", e.target.value || undefined)}
+            aria-label="Filter by type"
+          >
+            <option value="">All post types</option>
+            {(Object.keys(POST_TYPES) as PostTypeKey[]).map((k) => (
+              <option key={k} value={k}>
+                {POST_TYPES[k].label}
+              </option>
+            ))}
+          </select>
+        )}
+        <select
+          className="input !w-auto !rounded-full !py-1.5 text-sm"
+          value={tag ?? ""}
+          onChange={(e) => set("tag", e.target.value || undefined)}
+          aria-label="Filter by issue"
+        >
+          <option value="">All issues</option>
+          {ISSUE_TAGS.map((t) => (
+            <option key={t}>{t}</option>
+          ))}
+        </select>
+        {(type || tag) && (
+          <button className="btn btn-ghost btn-sm" onClick={() => router.replace("?", { scroll: false })}>
+            Clear filters
+          </button>
+        )}
+      </div>
+
+      {feed.isLoading && [0, 1, 2].map((i) => <PostSkeleton key={i} />)}
+      {feed.error && <ErrorBox error={feed.error} />}
+      {!feed.isLoading && items.length === 0 && (
+        <EmptyState title="Nothing here yet">Be the first to file a report or start a discussion.</EmptyState>
+      )}
+      {items.map((p) => (
+        <PostCard key={p.id} post={p} />
+      ))}
+      {feed.hasNextPage && (
+        <div className="flex justify-center pt-2">
+          <button className="btn" onClick={() => feed.fetchNextPage()} disabled={feed.isFetchingNextPage}>
+            {feed.isFetchingNextPage ? "Loading…" : "Load more"}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
