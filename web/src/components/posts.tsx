@@ -196,3 +196,9 @@ export function PostCard({ post }: { post: Post }) {
   );
 }
 
+const SORTS = [
+  { key: "hot", label: "Hot" },
+  { key: "new", label: "New" },
+  { key: "top", label: "Top" },
+] as const;
+
