@@ -13,3 +13,37 @@ import { POST_TYPES, type PostTypeKey } from "@/lib/constants";
 import { prettyEnum } from "@/lib/format";
 import { useMe, usePost } from "@/lib/hooks";
 
+const FIELD_LABELS: Record<string, string> = {
+  severity: "Severity",
+  affected_people: "People affected",
+  location: "Location",
+  trend: "Trend",
+  impacted_by: "Impacted by",
+  consent_to_share: "OK to use in testimony",
+  summary: "Summary",
+  document_url: "Document",
+  caucus: "Caucus",
+  medium: "Medium",
+  sponsor: "Sponsor",
+  target_audience: "Target audience",
+  media_url: "Evidence",
+  voter_suppression: "Possible voter suppression",
+  requested_by: "Requested by",
+  due_date: "Responses due",
+  category: "Category",
+  video_url: "Video",
+  difficulty: "Level",
+  town: "Town",
+  topic: "Topic",
+  month: "Month",
+  membership: "Members",
+  new_members: "New members",
+  attendance: "Meeting attendance",
+  meetings_held: "Meetings held",
+  officers_filled: "Officer seats filled",
+  officers_total: "Officer seats",
+  funds_raised: "Funds raised ($)",
+  volunteer_hours: "Volunteer hours",
+  closes_at: "Closes",
+};
+
