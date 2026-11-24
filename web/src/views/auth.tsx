@@ -96,3 +96,59 @@ export function LoginView() {
   );
 }
 
+export function RegisterView() {
+  const router = useRouter();
+  const qc = useQueryClient();
+  const counties = useQuery({ queryKey: ["counties"], queryFn: () => api<County[]>("/geo/counties") });
+  const [form, setForm] = useState({ name: "", email: "", password: "", county_fips: "" });
+  const [error, setError] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const me = await api<User>("/auth/register", { method: "POST", json: { ...form, county_fips: form.county_fips || null } });
+      qc.setQueryData(["me"], me);
+      router.push("/settings?welcome=1");
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+    setForm({ ...form, [k]: e.target.value });
+  return (
+    <AuthFrame title="Join DemoSense" subtitle="Your county links your reports to the right leaders.">
+      <form onSubmit={submit} className="space-y-4">
+        <div>
+          <label className="label" htmlFor="name">Full name</label>
+          <input id="name" className="input" required minLength={2} value={form.name} onChange={set("name")} autoComplete="name" />
+        </div>
+        <div>
+          <label className="label" htmlFor="remail">Email</label>
+          <input id="remail" className="input" type="email" required value={form.email} onChange={set("email")} autoComplete="email" />
+        </div>
+        <div>
+          <label className="label" htmlFor="rpw">Password <span className="font-normal text-muted">(8+ characters)</span></label>
+          <input id="rpw" className="input" type="password" required minLength={8} value={form.password} onChange={set("password")} autoComplete="new-password" />
+        </div>
+        <div>
+          <label className="label" htmlFor="county">County</label>
+          <select id="county" className="input" value={form.county_fips} onChange={set("county_fips")}>
+            <option value="">Choose your county…</option>
+            {counties.data?.map((c) => (
+              <option key={c.fips} value={c.fips}>{c.name}</option>
+            ))}
+          </select>
+        </div>
+        {error ? <ErrorBox error={error} /> : null}
+        <button className="btn btn-primary w-full" disabled={busy}>{busy ? "Creating…" : "Create account"}</button>
+      </form>
+      <p className="mt-4 text-sm text-muted">
+        Already a member? <Link href="/login" className="font-semibold text-blue hover:underline">Sign in</Link>
+      </p>
+    </AuthFrame>
+  );
+}
