@@ -61,3 +61,75 @@ function FieldValue({ k, v }: { k: string; v: unknown }) {
   return <>{prettyEnum(String(v))}</>;
 }
 
+function Detail({ post }: { post: Post }) {
+  const { data: me } = useMe();
+  const router = useRouter();
+  const qc = useQueryClient();
+  const fields = Object.entries(post.structured ?? {}).filter(([, v]) => v !== null && v !== "" && v !== undefined);
+  const isAuthor = me && post.author?.id === me.id;
+  const setStatus = async (status: string) => {
+    await api(`/posts/${post.id}`, { method: "PATCH", json: { status } });
+    qc.invalidateQueries({ queryKey: ["post", post.id] });
+  };
+  const remove = async () => {
+    if (!confirm("Delete this post?")) return;
+    await api(`/posts/${post.id}`, { method: "DELETE" });
+    qc.invalidateQueries({ queryKey: ["feed"] });
+    router.push(`/d/${post.community.slug}`);
+  };
+  const t = POST_TYPES[post.type as PostTypeKey];
+  return (
+    <article className="card overflow-hidden">
+      <div className="h-2" style={{ background: t?.bg }} />
+      <div className="flex gap-3 p-4 sm:p-6">
+        <VoteButtons score={post.score} myVote={post.my_vote} postId={post.id} />
+        <div className="min-w-0 flex-1 space-y-3">
+          <PostMeta post={post} />
+          <div className="flex flex-wrap gap-1.5">
+            <TypeBadge type={post.type} size="md" />
+            {post.status && <span className="chip">{prettyEnum(post.status)}</span>}
+          </div>
+          <h1 className="text-2xl leading-tight font-bold tracking-tight">{post.title}</h1>
+          {post.body && <div className="text-[1rem] leading-relaxed whitespace-pre-wrap">{post.body}</div>}
+          {fields.length > 0 && (
+            <dl className="grid gap-x-6 gap-y-2 rounded-2xl border-2 border-ink p-4 sm:grid-cols-2" style={{ background: "var(--surface-2)" }}>
+              {fields.map(([k, v]) => (
+                <div key={k} className="flex items-center justify-between gap-3 text-sm sm:block">
+                  <dt className="text-xs font-semibold tracking-wide text-muted uppercase">{FIELD_LABELS[k] ?? prettyEnum(k)}</dt>
+                  <dd className="font-medium">
+                    <FieldValue k={k} v={v} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {post.issue_tags.map((tag) => (
+              <TagChip key={tag} tag={tag} href={`/?tag=${encodeURIComponent(tag)}`} />
+            ))}
+            <div className="ml-auto flex gap-2">
+              {post.type === "RFI" && post.status === "OPEN" && (isAuthor || me?.role === "STATE" || me?.role === "ADMIN") && (
+                <button className="btn btn-sm" onClick={() => setStatus("ANSWERED")}>
+                  <CheckCircle2 size={14} /> Mark answered
+                </button>
+              )}
+              {isAuthor && (
+                <button className="btn btn-sm btn-ghost" onClick={remove} aria-label="Delete post">
+                  <Trash2 size={14} /> Delete
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="border-t-2 border-ink p-4 sm:p-6">
+        <h2 className="mb-3 font-bold">{post.comment_count} comments</h2>
+        <CommentForm postId={post.id} />
+        <div className="mt-5">
+          <CommentTree postId={post.id} />
+        </div>
+      </div>
+    </article>
+  );
+}
+
