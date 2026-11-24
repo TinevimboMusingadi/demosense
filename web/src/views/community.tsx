@@ -11,3 +11,11 @@ import { CommunityIcon, ErrorBox, Skeleton } from "@/components/ui";
 import { api, type ClubHealthRow, type CommunityDetail, type EventItem } from "@/lib/api";
 import { useMe } from "@/lib/hooks";
 
+const KIND_LABEL: Record<string, string> = {
+  CLUB: "Democratic club",
+  COUNTY: "County committee",
+  STATE: "State party",
+  CAUCUS: "Caucus",
+  TOPIC: "Topic",
+};
+
