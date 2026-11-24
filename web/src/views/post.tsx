@@ -47,3 +47,17 @@ const FIELD_LABELS: Record<string, string> = {
   closes_at: "Closes",
 };
 
+function FieldValue({ k, v }: { k: string; v: unknown }) {
+  if (typeof v === "boolean") return <>{v ? "Yes" : "No"}</>;
+  if (typeof v === "string" && /^https?:\/\//.test(v))
+    return (
+      <a href={v} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 font-semibold text-blue hover:underline">
+        Open link <ExternalLink size={12} />
+      </a>
+    );
+  if (k === "severity") return <SeverityBadge severity={String(v)} />;
+  if (k.endsWith("_date") || k === "closes_at" || k === "month") return <>{new Date(String(v)).toLocaleDateString()}</>;
+  if (typeof v === "number") return <span className="font-mono">{v.toLocaleString()}</span>;
+  return <>{prettyEnum(String(v))}</>;
+}
+
