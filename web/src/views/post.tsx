@@ -133,3 +133,34 @@ function Detail({ post }: { post: Post }) {
   );
 }
 
+export function PostView() {
+  const { id } = useParams<{ id: string }>();
+  const post = usePost(Number(id));
+  return (
+    <div className="flex gap-6">
+      <div className="min-w-0 flex-1 space-y-3">
+        <button onClick={() => history.back()} className="btn btn-ghost btn-sm">
+          <ArrowLeft size={14} /> Back
+        </button>
+        {post.isLoading && <PostSkeleton />}
+        {post.error && <ErrorBox error={post.error} />}
+        {post.data && <Detail post={post.data} />}
+      </div>
+      <Rail>
+        {post.data && (
+          <RailCard title="Community" accent={post.data.community.color}>
+            <Link href={`/d/${post.data.community.slug}`} className="flex items-center gap-2 font-bold hover:text-blue">
+              <CommunityIcon name={post.data.community.name} color={post.data.community.color} />
+              {post.data.community.name}
+            </Link>
+            <p className="mt-2 text-sm text-muted">{post.data.community.description}</p>
+            <div className="mt-2 text-sm">
+              <span className="font-mono font-bold">{post.data.community.member_count}</span> members
+            </div>
+          </RailCard>
+        )}
+        <AlertsCard />
+      </Rail>
+    </div>
+  );
+}
