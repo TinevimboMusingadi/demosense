@@ -142,3 +142,209 @@ function Labeled({ label, htmlFor, children, help }: { label: string; htmlFor: s
   );
 }
 
+export function SubmitView() {
+  const sp = useSearchParams();
+  const router = useRouter();
+  const qc = useQueryClient();
+  const { data: me, isPending: meLoading } = useMe();
+  const mine = useMyCommunities(!!me);
+  const all = useCommunities();
+  const counties = useQuery({ queryKey: ["counties"], queryFn: () => api<County[]>("/geo/counties") });
+
+  const [type, setType] = useState<PostTypeKey>((sp.get("type") as PostTypeKey) || "CONDITION_REPORT");
+  const [community, setCommunity] = useState(sp.get("community") ?? "");
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
+  const [county, setCounty] = useState("");
+  const [anonymous, setAnonymous] = useState(false);
+  const [structured, setStructured] = useState<Record<string, unknown>>({ severity: "medium", trend: "stable" });
+  const [questions, setQuestions] = useState<Q[]>([{ kind: "single", prompt: "", options: ["", ""] }]);
+  const [error, setError] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+
+  const communityOptions = useMemo(() => {
+    const seen = new Set<string>();
+    const list: Community[] = [];
+    for (const c of [...(mine.data ?? []), ...(all.data ?? [])]) if (!seen.has(c.slug) && seen.add(c.slug)) list.push(c);
+    return list;
+  }, [mine.data, all.data]);
+  const chosenCommunity = community || mine.data?.find((c) => c.kind === "CLUB")?.slug || communityOptions[0]?.slug || "";
+
+  if (!meLoading && !me)
+    return (
+      <EmptyState title="Sign in to post">
+        <Link href="/login?next=/submit" className="btn btn-primary mt-2">Sign in</Link>
+      </EmptyState>
+    );
+
+  const locked = (t: PostTypeKey) => MIN_ROLE[t] && !hasRole(me?.role, MIN_ROLE[t]!) && !(MIN_ROLE[t] === "CLUB_OFFICER");
+  const setField = (k: string, v: unknown) => setStructured((s) => ({ ...s, [k]: v }));
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    const s: Record<string, unknown> = {};
+    for (const f of FIELDS[type] ?? []) {
+      let v = structured[f.key];
+      if (v === "" || v === undefined) continue;
+      if (f.kind === "number") v = Number(v);
+      if (f.kind === "month") v = `${v}-01`;
+      s[f.key] = v;
+    }
+    if (type === "SURVEY") s.questions = questions.map((q) => ({ ...q, options: q.options.filter((o) => o.trim()) }));
+    try {
+      const post = await api<Post>("/posts", {
+        method: "POST",
+        json: {
+          community_slug: chosenCommunity, type, title, body, issue_tags: tags,
+          county_fips: county || null, anonymous, structured: s,
+        },
+      });
+      qc.invalidateQueries({ queryKey: ["feed"] });
+      router.push(type === "SURVEY" && post.survey_id ? `/surveys/${post.survey_id}` : `/post/${post.id}`);
+    } catch (err) {
+      setError(err);
+      setBusy(false);
+    }
+  };
+
+  const meta = POST_TYPES[type];
+  return (
+    <div className="mx-auto max-w-3xl">
+      <PageHeader title="Create a post" subtitle="Structured posts roll up automatically into dashboards, maps and AI briefs." />
+      <form onSubmit={submit} className="space-y-5">
+        <section className="card p-4 sm:p-5">
+          <h2 className="mb-3 font-bold">What are you sharing?</h2>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {PICK_ORDER.map((t) => {
+              const m = POST_TYPES[t];
+              const Icon = m.icon;
+              const isLocked = locked(t);
+              return (
+                <button
+                  type="button"
+                  key={t}
+                  disabled={!!isLocked}
+                  onClick={() => setType(t)}
+                  className={clsx(
+                    "flex items-start gap-3 rounded-2xl border-2 p-3 text-left transition-all",
+                    type === t ? "border-ink shadow-hard-sm" : "border-line hover:border-ink",
+                    isLocked && "opacity-50",
+                  )}
+                  style={{ background: type === t ? m.bg : "var(--surface)" }}
+                  aria-pressed={type === t}
+                >
+                  <span className="mt-0.5 rounded-lg border-2 border-ink bg-surface p-1"><Icon size={16} /></span>
+                  <span>
+                    <span className="flex items-center gap-1.5 font-semibold">
+                      {m.label} {isLocked && <Lock size={12} />}
+                    </span>
+                    <span className="block text-xs text-muted">{m.minRole ? `${m.minRole} · ` : ""}{m.blurb}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="card space-y-4 p-4 sm:p-5">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Labeled label="Post to" htmlFor="community">
+              <select id="community" className="input" value={chosenCommunity} onChange={(e) => setCommunity(e.target.value)} required>
+                {communityOptions.map((c) => (
+                  <option key={c.slug} value={c.slug}>d/{c.slug} — {c.name}</option>
+                ))}
+              </select>
+            </Labeled>
+            <Labeled label="County (optional)" htmlFor="county" help="Defaults to the community's county.">
+              <select id="county" className="input" value={county} onChange={(e) => setCounty(e.target.value)}>
+                <option value="">Same as community</option>
+                {counties.data?.map((c) => <option key={c.fips} value={c.fips}>{c.name}</option>)}
+              </select>
+            </Labeled>
+          </div>
+          <Labeled label="Title" htmlFor="title">
+            <input id="title" className="input" required minLength={4} maxLength={300} value={title} onChange={(e) => setTitle(e.target.value)}
+              placeholder={type === "CONDITION_REPORT" ? "e.g. Clinic in Huron closing next month" : "A clear, specific headline"} />
+          </Labeled>
+          <Labeled label={type === "SURVEY" ? "Introduction" : "Details"} htmlFor="body">
+            <textarea id="body" className="input min-h-36" value={body} onChange={(e) => setBody(e.target.value)}
+              placeholder="What's happening, who's affected, what would help?" />
+          </Labeled>
+
+          {(FIELDS[type]?.length ?? 0) > 0 && (
+            <div className="rounded-2xl border-2 border-ink p-4" style={{ background: meta.bg }}>
+              <div className="mb-3 text-sm font-bold" style={{ color: meta.fg }}>{meta.label} details</div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {FIELDS[type]!.map((f) => {
+                  const id = `f-${f.key}`;
+                  if (f.kind === "checkbox")
+                    return (
+                      <label key={f.key} className="flex items-center gap-2 text-sm font-medium sm:col-span-2">
+                        <input type="checkbox" className="h-5 w-5 accent-[var(--ds-blue)]" checked={!!structured[f.key]} onChange={(e) => setField(f.key, e.target.checked)} />
+                        {f.label}
+                      </label>
+                    );
+                  return (
+                    <Labeled key={f.key} label={f.label + (f.required ? " *" : "")} htmlFor={id} help={f.help}>
+                      {f.kind === "select" ? (
+                        <select id={id} className="input" required={f.required} value={String(structured[f.key] ?? "")} onChange={(e) => setField(f.key, e.target.value)}>
+                          <option value="">Choose…</option>
+                          {f.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                        </select>
+                      ) : (
+                        <input id={id} className="input" type={f.kind} required={f.required} min={"min" in f ? f.min : undefined}
+                          placeholder={"placeholder" in f ? f.placeholder : undefined}
+                          value={String(structured[f.key] ?? "")} onChange={(e) => setField(f.key, e.target.value)} />
+                      )}
+                    </Labeled>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {type === "SURVEY" && (
+            <div>
+              <div className="label">Questions</div>
+              <SurveyBuilder questions={questions} onChange={setQuestions} />
+            </div>
+          )}
+
+          {type !== "HOWTO" && type !== "CLUB_HEALTH" && (
+            <div>
+              <div className="label">Issues <span className="font-normal text-muted">(up to 5)</span></div>
+              <div className="flex flex-wrap gap-2">
+                {ISSUE_TAGS.map((t) => {
+                  const on = tags.includes(t);
+                  return (
+                    <button type="button" key={t} aria-pressed={on}
+                      onClick={() => setTags(on ? tags.filter((x) => x !== t) : tags.length < 5 ? [...tags, t] : tags)}
+                      className={clsx("chip !px-3 !py-1 !text-sm", on ? "bg-blue text-on-blue" : "bg-surface")}>
+                      {t}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {type === "IMPACT_STORY" && (
+            <label className="flex items-center gap-2 text-sm font-medium">
+              <input type="checkbox" className="h-5 w-5 accent-[var(--ds-blue)]" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />
+              Post anonymously (your name is hidden from everyone)
+            </label>
+          )}
+        </section>
+
+        {error ? <ErrorBox error={error} /> : null}
+        <div className="flex justify-end gap-2">
+          <button type="button" className="btn" onClick={() => router.back()}>Cancel</button>
+          <button className="btn btn-primary" disabled={busy || !chosenCommunity}>{busy ? "Posting…" : "Post"}</button>
+        </div>
+      </form>
+    </div>
+  );
+}
