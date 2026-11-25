@@ -53,3 +53,9 @@ const METRICS = [
 ] as const;
 type MetricKey = (typeof METRICS)[number]["key"];
 
+function rampColor(v: number, max: number) {
+  if (!v) return "var(--surface-2)";
+  const i = Math.min(SEQ_RAMP.length - 1, Math.floor((v / Math.max(max, 1)) * (SEQ_RAMP.length - 1) + 0.0001));
+  return SEQ_RAMP[Math.max(0, i)];
+}
+
