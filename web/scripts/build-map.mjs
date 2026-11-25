@@ -11,3 +11,9 @@ const fc = { type: "FeatureCollection", features };
 const W = 600, H = 680;
 const projection = geoConicConformal().parallels([34, 40.5]).rotate([120, 0]).fitSize([W, H], fc);
 const path = geoPath(projection).digits(1);
+const counties = features.map((f) => {
+  const [cx, cy] = path.centroid(f);
+  return { fips: String(f.id), name: f.properties.NAME, d: path(f), cx: Math.round(cx), cy: Math.round(cy) };
+}).sort((a, b) => a.name.localeCompare(b.name));
+writeFileSync(output, JSON.stringify({ viewBox: `0 0 ${W} ${H}`, counties }));
+console.log(`${counties.length} counties -> ${output}`);
