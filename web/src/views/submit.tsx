@@ -87,3 +87,48 @@ const PICK_ORDER: PostTypeKey[] = [
 
 type Q = { kind: "single" | "multi" | "scale" | "text"; prompt: string; options: string[] };
 
+function SurveyBuilder({ questions, onChange }: { questions: Q[]; onChange: (q: Q[]) => void }) {
+  const update = (i: number, patch: Partial<Q>) => onChange(questions.map((q, j) => (j === i ? { ...q, ...patch } : q)));
+  return (
+    <div className="space-y-3">
+      {questions.map((q, i) => (
+        <div key={i} className="rounded-2xl border-2 border-ink p-3" style={{ background: "var(--surface-2)" }}>
+          <div className="flex gap-2">
+            <span className="font-mono text-sm font-bold">{i + 1}.</span>
+            <input className="input !py-1.5" placeholder="Question" value={q.prompt} onChange={(e) => update(i, { prompt: e.target.value })} required minLength={3} />
+            <select className="input !w-auto !py-1.5" value={q.kind} onChange={(e) => update(i, { kind: e.target.value as Q["kind"] })} aria-label="Question type">
+              <option value="single">One choice</option>
+              <option value="multi">Many choices</option>
+              <option value="scale">1–5 scale</option>
+              <option value="text">Free text</option>
+            </select>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => onChange(questions.filter((_, j) => j !== i))} aria-label="Remove question" disabled={questions.length === 1}>
+              <Trash2 size={14} />
+            </button>
+          </div>
+          {(q.kind === "single" || q.kind === "multi") && (
+            <div className="mt-2 space-y-1.5 pl-6">
+              {q.options.map((o, k) => (
+                <div key={k} className="flex gap-2">
+                  <input className="input !py-1 text-sm" value={o} placeholder={`Option ${k + 1}`}
+                    onChange={(e) => update(i, { options: q.options.map((x, m) => (m === k ? e.target.value : x)) })} />
+                  <button type="button" className="btn btn-ghost btn-sm" aria-label="Remove option"
+                    onClick={() => update(i, { options: q.options.filter((_, m) => m !== k) })}>
+                    <Minus size={14} />
+                  </button>
+                </div>
+              ))}
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => update(i, { options: [...q.options, ""] })}>
+                <Plus size={14} /> Add option
+              </button>
+            </div>
+          )}
+        </div>
+      ))}
+      <button type="button" className="btn btn-sm" onClick={() => onChange([...questions, { kind: "single", prompt: "", options: ["", ""] }])}>
+        <Plus size={14} /> Add question
+      </button>
+    </div>
+  );
+}
+
