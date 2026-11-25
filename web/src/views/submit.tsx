@@ -132,3 +132,13 @@ function SurveyBuilder({ questions, onChange }: { questions: Q[]; onChange: (q: 
   );
 }
 
+function Labeled({ label, htmlFor, children, help }: { label: string; htmlFor: string; children: ReactNode; help?: string }) {
+  return (
+    <div>
+      <label className="label" htmlFor={htmlFor}>{label}</label>
+      {children}
+      {help && <p className="mt-1 text-xs text-muted">{help}</p>}
+    </div>
+  );
+}
+
