@@ -73,3 +73,10 @@ const FIELDS: Partial<Record<PostTypeKey, Field[]>> = {
   ],
 };
 
+const MIN_ROLE: Partial<Record<PostTypeKey, string>> = {
+  RFI: "COUNTY",
+  SURVEY: "CLUB_OFFICER",
+  POSITION_PAPER: "CLUB_OFFICER",
+  CLUB_HEALTH: "CLUB_OFFICER",
+};
+
