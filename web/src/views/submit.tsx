@@ -80,3 +80,10 @@ const MIN_ROLE: Partial<Record<PostTypeKey, string>> = {
   CLUB_HEALTH: "CLUB_OFFICER",
 };
 
+const PICK_ORDER: PostTypeKey[] = [
+  "CONDITION_REPORT", "IMPACT_STORY", "OPPOSITION", "DISCUSSION", "COMMUNITY_KNOWLEDGE", "HOWTO",
+  "SURVEY", "POSITION_PAPER", "CLUB_HEALTH", "RFI",
+];
+
+type Q = { kind: "single" | "multi" | "scale" | "text"; prompt: string; options: string[] };
+
