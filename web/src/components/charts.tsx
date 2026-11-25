@@ -45,3 +45,11 @@ export function KpiTile({ kpi, accent }: { kpi: Kpi; accent: string }) {
   );
 }
 
+const METRICS = [
+  { key: "posts", label: "All reports" },
+  { key: "high_severity", label: "High-severity" },
+  { key: "opposition", label: "Opposition" },
+  { key: "members", label: "Members" },
+] as const;
+type MetricKey = (typeof METRICS)[number]["key"];
+
