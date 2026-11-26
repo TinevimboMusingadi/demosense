@@ -59,3 +59,114 @@ function rampColor(v: number, max: number) {
   return SEQ_RAMP[Math.max(0, i)];
 }
 
+export function CountyMap({
+  stats,
+  selected,
+  onSelect,
+}: {
+  stats: CountyStat[];
+  selected?: string;
+  onSelect: (fips?: string) => void;
+}) {
+  const [metric, setMetric] = useState<MetricKey>("posts");
+  const [hover, setHover] = useState<{ fips: string; x: number; y: number } | null>(null);
+  const byFips = useMemo(() => new Map(stats.map((s) => [s.fips, s])), [stats]);
+  const max = Math.max(...stats.map((s) => s[metric] as number), 1);
+  const hovered = hover ? byFips.get(hover.fips) : undefined;
+  const ranked = [...stats].sort((a, b) => (b[metric] as number) - (a[metric] as number)).filter((s) => (s[metric] as number) > 0);
+
+  return (
+    <div>
+      <div className="mb-3 flex flex-wrap gap-2">
+        <div className="seg" role="tablist" aria-label="Map metric">
+          {METRICS.map((m) => (
+            <button key={m.key} data-active={metric === m.key} onClick={() => setMetric(m.key)} role="tab" aria-selected={metric === m.key}>
+              {m.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="grid gap-4 md:grid-cols-[1fr_200px]">
+        <div className="relative" onMouseLeave={() => setHover(null)}>
+          <svg viewBox={caMap.viewBox} className="mx-auto h-auto w-full max-w-[460px]" role="img" aria-label={`California counties shaded by ${metric}`}>
+            {caMap.counties.map((c) => {
+              const s = byFips.get(c.fips);
+              const v = (s?.[metric] as number) ?? 0;
+              const isSel = selected === c.fips;
+              return (
+                <path
+                  key={c.fips}
+                  d={c.d}
+                  fill={rampColor(v, max)}
+                  stroke={isSel ? "var(--ds-sky)" : "var(--surface)"}
+                  strokeWidth={isSel ? 3 : 1}
+                  className="cursor-pointer outline-none"
+                  tabIndex={0}
+                  aria-label={`${c.name}: ${v}`}
+                  onMouseMove={(e) => {
+                    const r = (e.currentTarget.ownerSVGElement as SVGSVGElement).getBoundingClientRect();
+                    setHover({ fips: c.fips, x: e.clientX - r.left, y: e.clientY - r.top });
+                  }}
+                  onFocus={() => setHover({ fips: c.fips, x: 200, y: 40 })}
+                  onClick={() => onSelect(isSel ? undefined : c.fips)}
+                  onKeyDown={(e) => e.key === "Enter" && onSelect(isSel ? undefined : c.fips)}
+                />
+              );
+            })}
+          </svg>
+          {hover && (
+            <div
+              className="pointer-events-none absolute z-10 min-w-44 rounded-xl border-2 border-ink bg-surface p-2.5 text-xs shadow-hard-sm"
+              style={{ left: Math.min(hover.x + 12, 280), top: hover.y + 12 }}
+            >
+              <div className="text-sm font-bold">{caMap.counties.find((c) => c.fips === hover.fips)?.name} County</div>
+              {hovered ? (
+                <dl className="mt-1 grid grid-cols-[1fr_auto] gap-x-3">
+                  <dt className="text-muted">Reports</dt><dd className="font-mono font-bold">{hovered.posts}</dd>
+                  <dt className="text-muted">High severity</dt><dd className="font-mono font-bold">{hovered.high_severity}</dd>
+                  <dt className="text-muted">Opposition</dt><dd className="font-mono font-bold">{hovered.opposition}</dd>
+                  <dt className="text-muted">Members</dt><dd className="font-mono font-bold">{hovered.members}</dd>
+                  {hovered.top_tag && (<><dt className="text-muted">Top issue</dt><dd className="font-semibold">{hovered.top_tag}</dd></>)}
+                </dl>
+              ) : (
+                <div className="text-muted">No data</div>
+              )}
+            </div>
+          )}
+          {/* sequential legend */}
+          <div className="mx-auto mt-2 flex max-w-[300px] items-center gap-2 text-xs text-muted">
+            <span>0</span>
+            <div className="flex h-2.5 flex-1 overflow-hidden rounded-full border border-line">
+              {SEQ_RAMP.map((c) => <span key={c} className="flex-1" style={{ background: c }} />)}
+            </div>
+            <span className="font-mono">{max}</span>
+          </div>
+        </div>
+        <div>
+          <div className="mb-1.5 text-xs font-bold tracking-wider text-muted uppercase">Top counties</div>
+          <ol className="space-y-1 text-sm">
+            {ranked.slice(0, 10).map((s) => (
+              <li key={s.fips}>
+                <button
+                  className="flex w-full items-center justify-between rounded-lg px-2 py-1 hover:bg-surface-2 data-[sel=true]:bg-pale"
+                  data-sel={selected === s.fips}
+                  onClick={() => onSelect(selected === s.fips ? undefined : s.fips)}
+                >
+                  <span>{s.name}</span>
+                  <span className="font-mono font-bold">{s[metric] as number}</span>
+                </button>
+              </li>
+            ))}
+            {ranked.length === 0 && <li className="text-muted">No data in this period.</li>}
+          </ol>
+          {selected && (
+            <button className="btn btn-sm mt-3 w-full" onClick={() => onSelect(undefined)}>
+              Show whole state
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
