@@ -246,3 +246,13 @@ export function HBar({ data, color = "var(--series-1)" }: { data: { label: strin
   );
 }
 
+export function Sparkline({ values, color = "var(--series-1)" }: { values: number[]; color?: string }) {
+  if (values.length < 2) return <span className="text-xs text-muted">—</span>;
+  const w = 80, h = 24, max = Math.max(...values), min = Math.min(...values);
+  const pts = values.map((v, i) => `${(i / (values.length - 1)) * w},${h - 2 - ((v - min) / Math.max(max - min, 1)) * (h - 4)}`);
+  return (
+    <svg width={w} height={h} aria-hidden="true">
+      <polyline points={pts.join(" ")} fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
