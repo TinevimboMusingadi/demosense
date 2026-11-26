@@ -227,3 +227,22 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
   );
 }
 
+export function HBar({ data, color = "var(--series-1)" }: { data: { label: string; value: number }[]; color?: string }) {
+  const height = Math.max(120, data.length * 30);
+  return (
+    <ResponsiveContainer width="100%" height={height}>
+      <BarChart data={data} layout="vertical" margin={{ top: 0, right: 28, bottom: 0, left: 4 }} barCategoryGap={6}>
+        <XAxis type="number" hide allowDecimals={false} />
+        <YAxis type="category" dataKey="label" width={130} tick={{ fontSize: 12, fill: "var(--text)" }} axisLine={false} tickLine={false} />
+        <Tooltip cursor={{ fill: "var(--surface-2)" }}
+          content={({ active, payload }) => active && payload?.length ? (
+            <div className="rounded-xl border-2 border-ink bg-surface px-2.5 py-1.5 text-xs shadow-hard-sm">
+              <b>{payload[0].payload.label}</b>: <span className="font-mono">{payload[0].value}</span>
+            </div>
+          ) : null} />
+        <Bar dataKey="value" fill={color} radius={[0, 4, 4, 0]} label={{ position: "right", fontSize: 11, fill: "var(--muted)" }} />
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
