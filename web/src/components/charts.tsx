@@ -170,3 +170,21 @@ export function CountyMap({
   );
 }
 
+function ChartTooltip({ active, payload, label }: TooltipContentProps<ValueType, NameType>) {
+  if (!active || !payload?.length) return null;
+  const rows = [...payload].sort((a, b) => Number(b.value) - Number(a.value));
+  return (
+    <div className="rounded-xl border-2 border-ink bg-surface p-2.5 text-xs shadow-hard-sm">
+      <div className="mb-1 font-bold">Week of {new Date(String(label)).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</div>
+      {rows.map((r) => (
+        <div key={String(r.dataKey)} className="flex items-center justify-between gap-4">
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full" style={{ background: r.color }} /> {r.name}
+          </span>
+          <span className="font-mono font-bold">{r.value}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
