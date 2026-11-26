@@ -188,3 +188,42 @@ function ChartTooltip({ active, payload, label }: TooltipContentProps<ValueType,
   );
 }
 
+export function TrendChart({ points }: { points: TrendPoint[] }) {
+  // Top 5 issues by total; the rest are left to the issue filter so the chart stays readable.
+  const top = useMemo(() => {
+    const totals: Record<string, number> = {};
+    for (const p of points) for (const [k, v] of Object.entries(p.counts)) totals[k] = (totals[k] ?? 0) + v;
+    return Object.entries(totals)
+      .filter(([, v]) => v > 0)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([k]) => k);
+  }, [points]);
+  const data = points.map((p) => ({ week: p.week, ...p.counts }));
+  if (!top.length) return <p className="py-10 text-center text-sm text-muted">No tagged reports in this period.</p>;
+  return (
+    <div>
+      <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+        {top.map((t) => (
+          <span key={t} className="flex items-center gap-1.5 font-medium">
+            <span className="h-0.5 w-4 rounded" style={{ background: TAG_COLORS[t], height: 3 }} /> {t}
+          </span>
+        ))}
+      </div>
+      <ResponsiveContainer width="100%" height={240}>
+        <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -18 }}>
+          <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
+          <XAxis dataKey="week" tickFormatter={(d) => new Date(d).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+            tick={{ fontSize: 11, fill: "var(--muted)" }} axisLine={{ stroke: "var(--chart-axis)" }} tickLine={false} minTickGap={24} />
+          <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "var(--muted)" }} axisLine={false} tickLine={false} />
+          <Tooltip content={ChartTooltip} cursor={{ stroke: "var(--muted)", strokeDasharray: "3 3" }} />
+          {top.map((t) => (
+            <Line key={t} type="monotone" dataKey={t} name={t} stroke={TAG_COLORS[t]} strokeWidth={2}
+              dot={false} activeDot={{ r: 5, stroke: "var(--surface)", strokeWidth: 2 }} />
+          ))}
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
