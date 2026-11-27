@@ -107,3 +107,109 @@ function ResultBars({ q, r }: { q: SurveyQuestion; r: QuestionResult }) {
   );
 }
 
+export function SurveyDetailView() {
+  const { id } = useParams<{ id: string }>();
+  const { data: me } = useMe();
+  const qc = useQueryClient();
+  const survey = useQuery({ queryKey: ["survey", id, !!me], queryFn: () => api<Survey>(`/surveys/${id}`) });
+  const [answers, setAnswers] = useState<Record<string, unknown>>({});
+  const [error, setError] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+
+  if (survey.isLoading) return <Skeleton className="h-96" />;
+  if (survey.error) return <ErrorBox error={survey.error} />;
+  const s = survey.data!;
+  const answered = !!s.my_answers;
+  const canAnswer = !!me && s.is_open && !answered;
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const updated = await api<Survey>(`/surveys/${id}/responses`, { method: "POST", json: { answers } });
+      qc.setQueryData(["survey", id, true], updated);
+      qc.invalidateQueries({ queryKey: ["surveys"] });
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const set = (qid: number, v: unknown) => setAnswers((a) => ({ ...a, [qid]: v }));
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-4">
+      <div className="card p-5 sm:p-6">
+        <PostMeta post={s.post} />
+        <h1 className="mt-2 text-2xl font-bold tracking-tight">{s.post.title}</h1>
+        {s.post.body && <p className="mt-1 text-muted">{s.post.body}</p>}
+        <div className="mt-3 flex flex-wrap gap-2 text-sm">
+          <span className="chip bg-pale !text-blue"><Users size={12} /> {s.response_count} responses</span>
+          <span className="chip">{s.is_open ? `Open${s.closes_at ? ` until ${new Date(s.closes_at).toLocaleDateString()}` : ""}` : "Closed"}</span>
+          <Link href={`/post/${s.post.id}`} className="chip hover:bg-surface-2">Discuss ({s.post.comment_count})</Link>
+        </div>
+      </div>
+
+      {!me && (
+        <div className="card-flat p-4 text-sm">
+          <Link href={`/login?next=/surveys/${id}`} className="font-semibold text-blue">Sign in</Link> to answer this survey.
+        </div>
+      )}
+
+      <form onSubmit={submit} className="space-y-4">
+        {s.questions.map((q, i) => {
+          const r = s.results?.find((x) => x.question_id === q.id);
+          return (
+            <section key={q.id} className="card p-5">
+              <h2 className="mb-3 font-bold"><span className="mr-2 font-mono text-blue">{i + 1}.</span>{q.prompt}</h2>
+              {canAnswer ? (
+                q.kind === "text" ? (
+                  <textarea className="input min-h-20" onChange={(e) => set(q.id, e.target.value)} aria-label={q.prompt} />
+                ) : q.kind === "scale" ? (
+                  <div className="flex gap-2">
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <button type="button" key={n} onClick={() => set(q.id, n)} aria-pressed={answers[q.id] === n}
+                        className={clsx("h-11 w-11 rounded-xl border-2 border-ink font-mono font-bold", answers[q.id] === n ? "bg-blue text-on-blue shadow-hard-sm" : "bg-surface")}>
+                        {n}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {q.options.map((o) => {
+                      const cur = answers[q.id];
+                      const on = q.kind === "multi" ? Array.isArray(cur) && cur.includes(o) : cur === o;
+                      return (
+                        <button type="button" key={o} aria-pressed={on}
+                          onClick={() => {
+                            if (q.kind === "multi") {
+                              const arr = Array.isArray(cur) ? (cur as string[]) : [];
+                              set(q.id, on ? arr.filter((x) => x !== o) : [...arr, o]);
+                            } else set(q.id, o);
+                          }}
+                          className={clsx("rounded-xl border-2 px-3 py-2 text-left text-sm font-medium", on ? "border-ink bg-pale shadow-hard-sm" : "border-line hover:border-ink")}>
+                          {o}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )
+              ) : r ? (
+                <ResultBars q={q} r={r} />
+              ) : (
+                <p className="text-sm text-muted">Results appear after you answer.</p>
+              )}
+            </section>
+          );
+        })}
+        {error ? <ErrorBox error={error} /> : null}
+        {canAnswer && (
+          <div className="flex justify-end">
+            <button className="btn btn-primary" disabled={busy || Object.keys(answers).length === 0}>{busy ? "Submitting…" : "Submit answers"}</button>
+          </div>
+        )}
+      </form>
+    </div>
+  );
+}
