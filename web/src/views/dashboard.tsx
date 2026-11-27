@@ -134,3 +134,39 @@ function linkify(children: React.ReactNode): React.ReactNode {
   return walk(children);
 }
 
+function AlertsPanel({ county }: { county?: string }) {
+  const { data: me } = useMe();
+  const qc = useQueryClient();
+  const alerts = useQuery({ queryKey: ["alerts", county ?? "CA", "full"], queryFn: () => api<Alert[]>("/dashboard/alerts", { query: { county, limit: 20 } }) });
+  const ack = async (id: number) => {
+    await api(`/dashboard/alerts/${id}/ack`, { method: "POST" });
+    qc.invalidateQueries({ queryKey: ["alerts"] });
+  };
+  const canAck = (a: Alert) => hasRole(me?.role, "STATE") || (me?.role === "COUNTY" && a.county?.fips === me?.county?.fips);
+  return (
+    <Panel title="Alerts" icon={<AlertTriangle size={18} className="text-bad" />}>
+      {alerts.data?.length === 0 && <p className="text-sm text-muted">No open alerts. 🎉</p>}
+      <ul className="space-y-2.5">
+        {alerts.data?.map((a) => (
+          <li key={a.id} className="flex gap-3 rounded-2xl border-2 border-ink p-3" style={{ background: a.severity === "CRITICAL" ? "var(--t-red)" : a.severity === "WARNING" ? "var(--t-warn)" : "var(--surface-2)" }}>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="chip bg-surface !text-[10px]">{a.severity}</span>
+                <Link href={a.post_id ? `/post/${a.post_id}` : a.issue_tag ? `/?tag=${encodeURIComponent(a.issue_tag)}` : "#"} className="text-sm font-bold hover:underline">
+                  {a.title}
+                </Link>
+              </div>
+              <div className="mt-0.5 text-xs text-muted">{a.detail} {a.county ? `· ${a.county.name} Co.` : ""} · {timeAgo(a.created_at)}</div>
+            </div>
+            {canAck(a) && (
+              <button className="btn btn-sm self-start" onClick={() => ack(a.id)} aria-label="Acknowledge alert">
+                <Check size={14} />
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
