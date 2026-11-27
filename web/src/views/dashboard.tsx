@@ -170,3 +170,53 @@ function AlertsPanel({ county }: { county?: string }) {
   );
 }
 
+function ClubHealthPanel({ community }: { community?: string }) {
+  const rows = useQuery({ queryKey: ["club-health", community ?? "all"], queryFn: () => api<ClubHealthRow[]>("/club-health", { query: { community } }), retry: false });
+  return (
+    <Panel title="Club health" icon={<HeartPulse size={18} className="text-flag" />}>
+      {(rows.error || rows.data?.length === 0) && <p className="text-sm text-muted">No clubs on DemoSense in this area yet.</p>}
+      <div className="-mx-1 overflow-x-auto">
+        <table className="w-full min-w-[560px] text-sm">
+          <thead>
+            <tr className="text-left text-xs tracking-wide text-muted uppercase">
+              <th className="px-1 pb-2 font-semibold">Club</th>
+              <th className="px-1 pb-2 font-semibold">Status</th>
+              <th className="px-1 pb-2 text-right font-semibold">Members</th>
+              <th className="px-1 pb-2 font-semibold">6-mo trend</th>
+              <th className="px-1 pb-2 text-right font-semibold">Attend.</th>
+              <th className="px-1 pb-2 text-right font-semibold">Officers</th>
+              <th className="px-1 pb-2 text-right font-semibold">Vol. hrs</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.data?.map((r) => {
+              const st = STATUS_STYLE[r.status];
+              return (
+                <tr key={r.community.slug} className="border-t border-line">
+                  <td className="px-1 py-2">
+                    <Link href={`/d/${r.community.slug}`} className="font-semibold hover:text-blue">{r.community.name}</Link>
+                    <div className="text-xs text-muted">{r.community.county?.name} Co.</div>
+                  </td>
+                  <td className="px-1 py-2"><span className="chip" style={{ background: st.bg, color: st.fg }}>{st.label}</span></td>
+                  <td className="px-1 py-2 text-right font-mono">
+                    {r.latest?.membership ?? "—"}
+                    {r.membership_change ? (
+                      <span className="ml-1 text-xs" style={{ color: r.membership_change > 0 ? "var(--good)" : "var(--flag-red)" }}>
+                        {r.membership_change > 0 ? "+" : ""}{r.membership_change}
+                      </span>
+                    ) : null}
+                  </td>
+                  <td className="px-1 py-2"><Sparkline values={r.history.map((h) => h.membership)} color={r.status === "at_risk" ? "var(--flag-red)" : "var(--series-1)"} /></td>
+                  <td className="px-1 py-2 text-right font-mono">{r.latest?.attendance ?? "—"}</td>
+                  <td className="px-1 py-2 text-right font-mono">{r.latest ? `${r.latest.officers_filled}/${r.latest.officers_total}` : "—"}</td>
+                  <td className="px-1 py-2 text-right font-mono">{r.latest?.volunteer_hours ?? "—"}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </Panel>
+  );
+}
+
