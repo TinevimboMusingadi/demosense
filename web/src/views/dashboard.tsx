@@ -16,3 +16,17 @@ import { useMe } from "@/lib/hooks";
 const ACCENTS = ["var(--ds-blue)", "var(--flag-red)", "var(--navy-fill)", "var(--ds-sky)", "var(--ds-blue)", "var(--flag-red)", "var(--navy-fill)", "var(--ds-sky)"];
 const PERIODS = [7, 30, 90];
 
+function Panel({ title, icon, children, action, className = "" }: {
+  title: string; icon?: React.ReactNode; children: React.ReactNode; action?: React.ReactNode; className?: string;
+}) {
+  return (
+    <section className={`card p-4 sm:p-5 ${className}`}>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 font-bold">{icon} {title}</h2>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
