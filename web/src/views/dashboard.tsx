@@ -220,3 +220,84 @@ function ClubHealthPanel({ community }: { community?: string }) {
   );
 }
 
+export function DashboardView() {
+  const { data: me, isPending: isLoading } = useMe();
+  const sp = useSearchParams();
+  const router = useRouter();
+  const county = sp.get("county") ?? undefined;
+  const days = Number(sp.get("days") ?? 30);
+  const enabled = !!me;
+  const q = { state: "CA", county, days };
+  const kpis = useQuery({ queryKey: ["kpis", q], queryFn: () => api<Kpi[]>("/dashboard/kpis", { query: q }), enabled });
+  const counties = useQuery({ queryKey: ["county-stats", days], queryFn: () => api<CountyStat[]>("/dashboard/counties", { query: { state: "CA", days } }), enabled });
+  const trends = useQuery({ queryKey: ["trends", county], queryFn: () => api<TrendPoint[]>("/dashboard/trends", { query: { state: "CA", county, weeks: 12 } }), enabled });
+  const breakdown = useQuery({
+    queryKey: ["breakdown", q],
+    queryFn: () => api<{ by_type: Record<string, number>; by_severity: Record<string, number>; by_medium: Record<string, number> }>("/dashboard/breakdown", { query: q }),
+    enabled,
+  });
+
+  const set = (k: string, v?: string) => {
+    const next = new URLSearchParams(sp.toString());
+    if (v) next.set(k, v);
+    else next.delete(k);
+    router.replace(`?${next.toString()}`, { scroll: false });
+  };
+
+  if (isLoading) return <Skeleton className="h-64" />;
+  if (!me)
+    return (
+      <EmptyState title="Sign in to see the dashboard">
+        <Link href="/login?next=/dashboard" className="btn btn-primary mt-2">Sign in</Link>
+      </EmptyState>
+    );
+
+  const countyName = counties.data?.find((c) => c.fips === county)?.name;
+  const scopeLabel = countyName ? `${countyName} County` : "California";
+  const countySlug = countyName ? `${countyName.toLowerCase().replace(/\s+/g, "-")}-county` : undefined;
+
+  return (
+    <div className="space-y-5">
+      <PageHeader title={`State of the party: ${scopeLabel}`} subtitle="Every report filed by clubs and members, rolled up in real time. Click a county to drill down.">
+        <div className="seg" role="tablist" aria-label="Period">
+          {PERIODS.map((p) => (
+            <button key={p} data-active={days === p} onClick={() => set("days", String(p))} role="tab" aria-selected={days === p}>
+              {p} days
+            </button>
+          ))}
+        </div>
+        {county && <button className="btn btn-sm" onClick={() => set("county")}>← All of California</button>}
+      </PageHeader>
+
+      {kpis.error && <ErrorBox error={kpis.error} />}
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+        {kpis.isLoading && Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-28" />)}
+        {kpis.data?.slice(0, 8).map((k, i) => <KpiTile key={k.key} kpi={k} accent={ACCENTS[i]} />)}
+      </div>
+
+      <div className="grid gap-5 xl:grid-cols-[1.15fr_1fr]">
+        <Panel title="Where reports are coming from" icon={<MapPinned size={18} className="text-blue" />}>
+          {counties.data ? <CountyMap stats={counties.data} selected={county} onSelect={(f) => set("county", f)} /> : <Skeleton className="h-80" />}
+        </Panel>
+        <MorningBrief scope={county ? `county:${county}` : "state:CA"} label={scopeLabel} />
+      </div>
+
+      <div className="grid gap-5 xl:grid-cols-2">
+        <Panel title="Issue trends (weekly reports, top 5 issues)" icon={<TrendingUp size={18} className="text-blue" />}>
+          {trends.data ? <TrendChart points={trends.data} /> : <Skeleton className="h-60" />}
+        </Panel>
+        <Panel title={`What's being filed (${days} days)`}>
+          {breakdown.data ? (
+            <HBar data={Object.entries(breakdown.data.by_type).sort((a, b) => b[1] - a[1])
+              .map(([k, v]) => ({ label: POST_TYPES[k as PostTypeKey]?.label ?? k, value: v }))} />
+          ) : <Skeleton className="h-60" />}
+        </Panel>
+      </div>
+
+      <div className="grid gap-5 xl:grid-cols-[1fr_1.4fr]">
+        <AlertsPanel county={county} />
+        <ClubHealthPanel community={countySlug} />
+      </div>
+    </div>
+  );
+}
