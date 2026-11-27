@@ -116,3 +116,21 @@ function MorningBrief({ scope, label }: { scope: string; label: string }) {
   );
 }
 
+function linkify(children: React.ReactNode): React.ReactNode {
+  const walk = (node: React.ReactNode): React.ReactNode => {
+    if (typeof node === "string") {
+      const parts = node.split(/(#\d+)/g);
+      return parts.map((p, i) =>
+        /^#\d+$/.test(p) ? (
+          <Link key={i} href={`/post/${p.slice(1)}`} className="font-mono font-semibold text-blue hover:underline">{p}</Link>
+        ) : (
+          p
+        ),
+      );
+    }
+    if (Array.isArray(node)) return node.map((n, i) => <span key={i}>{walk(n)}</span>);
+    return node;
+  };
+  return walk(children);
+}
+
