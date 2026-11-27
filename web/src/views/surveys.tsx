@@ -51,3 +51,59 @@ export function SurveysView() {
   );
 }
 
+function ResultBars({ q, r }: { q: SurveyQuestion; r: QuestionResult }) {
+  if (q.kind === "text")
+    return r.text_samples.length ? (
+      <ul className="space-y-2">
+        {r.text_samples.map((t, i) => (
+          <li key={i} className="rounded-xl bg-surface-2 px-3 py-2 text-sm">&ldquo;{t}&rdquo;</li>
+        ))}
+      </ul>
+    ) : <p className="text-sm text-muted">No written answers yet.</p>;
+  const options = q.kind === "scale" ? ["1", "2", "3", "4", "5"] : q.options;
+  const total = Object.values(r.counts).reduce((a, b) => a + b, 0) || 1;
+  const max = Math.max(...options.map((o) => r.counts[o] ?? 0), 1);
+  return (
+    <div className="space-y-1.5">
+      {q.kind === "scale" && r.average !== null && (
+        <div className="mb-2 text-sm">Average <span className="font-mono text-lg font-bold">{r.average}</span> / 5</div>
+      )}
+      {options.map((o) => {
+        const n = r.counts[o] ?? 0;
+        return (
+          <div key={o} className="grid grid-cols-[minmax(0,9rem)_1fr_3.5rem] items-center gap-2 text-sm">
+            <span className="truncate" title={o}>{o}</span>
+            <div className="h-5 overflow-hidden rounded-r-md bg-surface-2">
+              <div className="h-full rounded-r-[4px]" style={{ width: `${(n / max) * 100}%`, background: "var(--series-1)" }} />
+            </div>
+            <span className="text-right font-mono text-xs"><b>{n}</b> <span className="text-muted">{Math.round((n / total) * 100)}%</span></span>
+          </div>
+        );
+      })}
+      {Object.keys(r.by_county).length > 1 && (
+        <details className="mt-2 text-sm">
+          <summary className="cursor-pointer font-semibold text-blue">By county</summary>
+          <div className="mt-2 overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="text-left text-muted">
+                  <th className="py-1 pr-2">County</th>
+                  {options.map((o) => <th key={o} className="py-1 pr-2 text-right font-semibold">{o}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(r.by_county).sort().map(([c, counts]) => (
+                  <tr key={c} className="border-t border-line">
+                    <td className="py-1 pr-2 font-medium">{c}</td>
+                    {options.map((o) => <td key={o} className="py-1 pr-2 text-right font-mono">{counts[o] ?? 0}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      )}
+    </div>
+  );
+}
+
