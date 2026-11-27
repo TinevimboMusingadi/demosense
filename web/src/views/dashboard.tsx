@@ -30,3 +30,10 @@ function Panel({ title, icon, children, action, className = "" }: {
   );
 }
 
+const STATUS_STYLE: Record<string, { label: string; bg: string; fg: string }> = {
+  at_risk: { label: "At risk", bg: "var(--flag-red)", fg: "#fff" },
+  watch: { label: "Watch", bg: "var(--t-warn)", fg: "#7a5200" },
+  no_report: { label: "No report", bg: "var(--surface-2)", fg: "var(--muted)" },
+  healthy: { label: "Healthy", bg: "var(--t-blue)", fg: "var(--ds-blue)" },
+};
+
