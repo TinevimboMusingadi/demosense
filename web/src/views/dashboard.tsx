@@ -37,3 +37,82 @@ const STATUS_STYLE: Record<string, { label: string; bg: string; fg: string }> = 
   healthy: { label: "Healthy", bg: "var(--t-blue)", fg: "var(--ds-blue)" },
 };
 
+function MorningBrief({ scope, label }: { scope: string; label: string }) {
+  const qc = useQueryClient();
+  const latest = useQuery({ queryKey: ["summary-latest", scope], queryFn: () => api<Summary | null>("/summaries/latest", { query: { scope } }) });
+  const [pending, setPending] = useState<number | null>(null);
+  const [days, setDays] = useState(7);
+  const poll = useQuery({
+    queryKey: ["summary", pending],
+    queryFn: () => api<Summary>(`/summaries/${pending}`),
+    enabled: pending !== null,
+    refetchInterval: (q) => (q.state.data?.status === "pending" ? 1500 : false),
+  });
+  useEffect(() => {
+    if (poll.data && poll.data.status !== "pending") {
+      qc.setQueryData(["summary-latest", scope], poll.data.status === "done" ? poll.data : latest.data);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- stop polling once the job finishes
+      setPending(null);
+    }
+  }, [poll.data, qc, scope, latest.data]);
+  const generate = async () => {
+    const s = await api<Summary>("/summaries", { method: "POST", json: { scope, days } });
+    setPending(s.id);
+  };
+  const s = latest.data;
+  return (
+    <Panel
+      title={`Morning brief — ${label}`}
+      icon={<Sparkles size={18} className="text-blue" />}
+      action={
+        <div className="flex items-center gap-2">
+          <select className="input !w-auto !rounded-full !py-1 text-xs" value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label="Brief period">
+            <option value={1}>Last 24h</option>
+            <option value={7}>Last 7 days</option>
+            <option value={30}>Last 30 days</option>
+          </select>
+          <button className="btn btn-sm btn-primary" onClick={generate} disabled={pending !== null}>
+            <RefreshCw size={13} className={pending !== null ? "animate-spin" : ""} /> {pending !== null ? "Writing…" : "Generate"}
+          </button>
+        </div>
+      }
+    >
+      {latest.isLoading ? (
+        <div className="space-y-2"><Skeleton className="h-4" /><Skeleton className="h-4 w-5/6" /><Skeleton className="h-4 w-2/3" /></div>
+      ) : s ? (
+        <>
+          <div className="mb-3 flex flex-wrap gap-2 text-xs text-muted">
+            <span className="chip bg-pale !text-blue">{s.post_count} reports · last {s.days} day{s.days > 1 ? "s" : ""}</span>
+            <span>{s.model === "statistics" ? "Statistical brief" : `Written by ${s.model}`} · {timeAgo(s.created_at)}</span>
+          </div>
+          <div className="prose-ds max-h-[420px] overflow-y-auto pr-2 text-sm leading-relaxed">
+            <ReactMarkdown
+              components={{
+                // Turn "#123" references into links to the post.
+                p: ({ children }) => <p>{linkify(children)}</p>,
+                li: ({ children }) => <li>{linkify(children)}</li>,
+              }}
+            >
+              {s.summary}
+            </ReactMarkdown>
+          </div>
+          {Array.isArray(s.keywords) && s.keywords.length > 0 && (
+            <div className="mt-3 border-t-2 border-dashed border-line pt-3">
+              <div className="mb-1.5 text-xs font-bold tracking-wider text-muted uppercase">Keyword index</div>
+              <div className="flex flex-wrap gap-1.5">
+                {(s.keywords as { term: string; docs: number }[]).slice(0, 18).map((k) => (
+                  <Link key={k.term} href={`/search?q=${encodeURIComponent(k.term)}`} className="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-medium hover:bg-pale">
+                    {k.term} <span className="font-mono text-muted">{k.docs}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+        </>
+      ) : (
+        <p className="text-sm text-muted">No brief yet. Generate one to summarise recent reports.</p>
+      )}
+    </Panel>
+  );
+}
+
