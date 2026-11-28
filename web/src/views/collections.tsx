@@ -98,3 +98,28 @@ export function LibraryView() {
   );
 }
 
+export function SearchView() {
+  const sp = useSearchParams();
+  const router = useRouter();
+  const q = sp.get("q") ?? "";
+  const [text, setText] = useState(q);
+  const feed = useFeed({ q: q || undefined, sort: "top", t: "all" });
+  const items = feed.data?.pages.flatMap((p) => p.items) ?? [];
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    router.replace(`/search?q=${encodeURIComponent(text)}`);
+  };
+  return (
+    <div className="mx-auto max-w-3xl space-y-4">
+      <form onSubmit={submit} className="relative" role="search">
+        <Search size={18} className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted" />
+        <input className="input !rounded-full !py-3 !pl-11 text-lg" autoFocus placeholder="Search everything" value={text} onChange={(e) => setText(e.target.value)} aria-label="Search" />
+      </form>
+      {q && <p className="text-sm text-muted">Results for <b className="text-text">&ldquo;{q}&rdquo;</b></p>}
+      {feed.isLoading && q && <PostSkeleton />}
+      {q && !feed.isLoading && items.length === 0 && <EmptyState title="No matches">Try fewer or different words.</EmptyState>}
+      {q && items.map((p) => <PostCard key={p.id} post={p} />)}
+      {!q && <FeedView />}
+    </div>
+  );
+}
