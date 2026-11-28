@@ -70,3 +70,31 @@ export function OppositionView() {
 const CATS = ["canvassing", "gotv", "fundraising", "meetings", "resolutions", "digital", "volunteers", "other"];
 const CAT_COLORS = ["var(--t-sky)", "var(--t-sky)", "var(--t-blue)", "var(--t-red)", "var(--t-purple)", "var(--t-sky)", "var(--t-sky)", "var(--surface-2)"];
 
+export function LibraryView() {
+  const [cat, setCat] = useState<string | undefined>();
+  const feed = useFeed({ type: "HOWTO", sort: "top", t: "all", category: cat, limit: 50 });
+  const items = feed.data?.pages.flatMap((p) => p.items) ?? [];
+  return (
+    <div className="mx-auto max-w-5xl">
+      <PageHeader title="How-to library" color="var(--flag-red)"
+        subtitle="Canvassing scripts, GOTV checklists, meeting playbooks — written and ranked by members, so no club reinvents the wheel.">
+        <Link href="/submit?type=HOWTO" className="btn btn-sm btn-red">Add a guide</Link>
+      </PageHeader>
+      <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {CATS.map((c, i) => (
+          <button key={c} onClick={() => setCat(cat === c ? undefined : c)} aria-pressed={cat === c}
+            className={clsx("flex items-center gap-2 rounded-2xl border-2 px-3 py-2.5 text-left text-sm font-semibold", cat === c ? "border-ink shadow-hard-sm" : "border-line hover:border-ink")}
+            style={{ background: CAT_COLORS[i] }}>
+            <BookOpen size={16} /> {c === "gotv" ? "GOTV" : prettyEnum(c)}
+          </button>
+        ))}
+      </div>
+      <div className="space-y-3">
+        {feed.isLoading && <PostSkeleton />}
+        {!feed.isLoading && items.length === 0 && <EmptyState title="No guides in this category yet">Know how it&apos;s done? Write the first one.</EmptyState>}
+        {items.map((p) => <PostCard key={p.id} post={p} />)}
+      </div>
+    </div>
+  );
+}
+
