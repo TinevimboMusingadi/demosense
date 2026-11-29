@@ -88,3 +88,36 @@ export function DirectoryView() {
   );
 }
 
+export function ProfileView() {
+  const { id } = useParams<{ id: string }>();
+  const { data: me } = useMe();
+  const u = useQuery({ queryKey: ["user", id], queryFn: () => api<User>(`/users/${id}`) });
+  if (u.isLoading) return <Skeleton className="h-48" />;
+  if (u.error) return <ErrorBox error={u.error} />;
+  const p = u.data!;
+  return (
+    <div className="mx-auto max-w-4xl space-y-5">
+      <div className="card dot-grid flex flex-wrap items-center gap-4 p-5 sm:p-6">
+        <Avatar name={p.name} color={p.avatar_color} size={72} />
+        <div className="min-w-0 flex-1">
+          <h1 className="text-2xl font-bold tracking-tight">{p.name}</h1>
+          <div className="text-sm text-muted">
+            {p.title && `${p.title} · `}{ROLE_LABELS[p.role]}{p.county && ` · ${p.county.name} County`}
+          </div>
+          {p.bio && <p className="mt-2 max-w-2xl text-sm">{p.bio}</p>}
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {p.expertise.map((e) => <span key={e} className="rounded-full bg-pale px-2 py-0.5 text-xs font-semibold text-blue">{e}</span>)}
+          </div>
+        </div>
+        <div className="text-center">
+          <div className="font-mono text-3xl font-bold">{p.karma}</div>
+          <div className="text-xs text-muted">karma</div>
+          {me?.id === p.id && <Link href="/settings" className="btn btn-sm mt-2">Edit</Link>}
+        </div>
+      </div>
+      <h2 className="text-lg font-bold">Posts</h2>
+      <FeedView base={{ author: p.id }} />
+    </div>
+  );
+}
+
