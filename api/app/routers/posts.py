@@ -3,7 +3,7 @@ from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import ValidationError
-from sqlalchemy import Select, func, select
+from sqlalchemy import Select, any_, func, literal, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.deps import DB, CurrentUser, OptionalUser, audit, can_manage_community, has_role
@@ -56,7 +56,7 @@ async def apply_filters(
         types = [t.strip().upper() for t in type.split(",")]
         stmt = stmt.where(Post.type.in_(types))
     if tag:
-        stmt = stmt.where(Post.issue_tags.any(tag))
+        stmt = stmt.where(literal(tag) == any_(Post.issue_tags))
     if county:
         stmt = stmt.join(County, County.id == Post.county_id).where(County.fips == county)
     if community:
@@ -188,7 +188,8 @@ async def create_post(data: PostCreate, request: Request, db: DB, user: CurrentU
     db.add(Vote(user_id=user.id, post_id=post.id, value=1))
 
     if survey_def is not None:
-        survey = Survey(post_id=post.id, closes_at=structured.get("closes_at"))
+        closes = structured.get("closes_at")
+        survey = Survey(post_id=post.id, closes_at=datetime.fromisoformat(closes) if closes else None)
         db.add(survey)
         await db.flush()
         for i, q in enumerate(survey_def):
