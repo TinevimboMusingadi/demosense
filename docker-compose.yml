@@ -1,0 +1,36 @@
+# Local development stack: Postgres (with PostGIS for the census-tract phase), Redis, API and worker.
+# Run the web app separately with `cd web && npm run dev` (it proxies /api to localhost:8000).
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: demosense
+      POSTGRES_PASSWORD: demosense
+      POSTGRES_DB: demosense
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demosense"]
+      interval: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+  api:
+    build: ./api
+    environment: &apienv
+      DATABASE_URL: postgresql+asyncpg://demosense:demosense@db:5432/demosense
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: dev-only-change-me-dev-only-change-me
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ports: ["8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+  worker:
+    build: ./api
+    command: arq app.workers.worker.WorkerSettings
+    environment: *apienv
+    depends_on: [api]
+volumes:
+  pgdata:
