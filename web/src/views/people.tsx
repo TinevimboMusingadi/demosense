@@ -121,3 +121,73 @@ export function ProfileView() {
   );
 }
 
+export function SettingsView() {
+  const { data: me, isPending: isLoading } = useMe();
+  const sp = useSearchParams();
+  const qc = useQueryClient();
+  const counties = useQuery({ queryKey: ["counties"], queryFn: () => api<County[]>("/geo/counties") });
+  const [form, setForm] = useState<{ name: string; title: string; bio: string; expertise: string; availability: string; county_fips: string } | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  if (isLoading) return <Skeleton className="h-64" />;
+  if (!me) return <EmptyState title="Sign in first"><Link href="/login" className="btn btn-primary mt-2">Sign in</Link></EmptyState>;
+  const f = form ?? {
+    name: me.name, title: me.title, bio: me.bio, expertise: me.expertise.join(", "),
+    availability: me.availability, county_fips: me.county?.fips ?? "",
+  };
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    setSaved(false);
+    setForm({ ...f, [k]: e.target.value });
+  };
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    try {
+      const updated = await api<User>("/auth/me", {
+        method: "PATCH",
+        json: { ...f, county_fips: f.county_fips || undefined, expertise: f.expertise.split(",").map((x) => x.trim()).filter(Boolean) },
+      });
+      qc.setQueryData(["me"], updated);
+      setSaved(true);
+    } catch (err) {
+      setError(err);
+    }
+  };
+  return (
+    <div className="mx-auto max-w-2xl">
+      <PageHeader title={sp.get("welcome") ? "Welcome to DemoSense!" : "Your profile"}
+        subtitle="Listing your skills puts you in the expertise directory so campaigns and committees can find you." />
+      <form onSubmit={save} className="card space-y-4 p-5 sm:p-6">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div><label className="label" htmlFor="s-name">Name</label><input id="s-name" className="input" value={f.name} onChange={set("name")} /></div>
+          <div><label className="label" htmlFor="s-title">What you do</label><input id="s-title" className="input" placeholder="e.g. Retired teacher" value={f.title} onChange={set("title")} /></div>
+        </div>
+        <div><label className="label" htmlFor="s-bio">About you</label><textarea id="s-bio" className="input min-h-24" value={f.bio} onChange={set("bio")} /></div>
+        <div>
+          <label className="label" htmlFor="s-exp">Expertise <span className="font-normal text-muted">(comma-separated)</span></label>
+          <input id="s-exp" className="input" placeholder="Canvassing, Spanish, Grant writing" value={f.expertise} onChange={set("expertise")} />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="label" htmlFor="s-avail">Availability</label>
+            <select id="s-avail" className="input" value={f.availability} onChange={set("availability")}>
+              {Object.entries(AVAIL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="label" htmlFor="s-county">County</label>
+            <select id="s-county" className="input" value={f.county_fips} onChange={set("county_fips")}>
+              <option value="">—</option>
+              {counties.data?.map((c) => <option key={c.fips} value={c.fips}>{c.name}</option>)}
+            </select>
+          </div>
+        </div>
+        {error ? <ErrorBox error={error} /> : null}
+        <div className="flex items-center justify-end gap-3">
+          {saved && <span className="text-sm font-semibold text-good">Saved ✓</span>}
+          <button className="btn btn-primary">Save profile</button>
+        </div>
+      </form>
+    </div>
+  );
+}
