@@ -44,7 +44,14 @@ try {
   await page.fill("textarea[aria-label='Comment']", "Same thing in our district.");
   await page.click("button:has-text('Comment')");
   await page.waitForSelector("text=Same thing in our district.");
+  await page.waitForSelector("h2:has-text('1 comment')");
   step("commented");
+
+  // 3b. Delete own comment: text is hidden, thread stays
+  page.once("dialog", (d) => d.accept());
+  await page.getByLabel("Delete comment").click();
+  await page.waitForSelector("text=[deleted]");
+  step("deleted own comment");
 
   // 4. Vote on a post in the feed
   await page.goto(`${BASE}/?sort=new`);
@@ -72,7 +79,8 @@ try {
   const counties = await page.locator("svg[aria-label^='California counties'] path").count();
   if (counties !== 58) throw new Error(`expected 58 counties on the map, got ${counties}`);
   await page.waitForSelector("text=Bottom line");
-  step("dashboard shows KPIs, 58-county map and morning brief");
+  await page.waitForSelector("text=/Most active clubs/");
+  step("dashboard shows KPIs, 58-county map, morning brief and club leaderboard");
 
   if (errors.length) throw new Error(`page errors: ${errors.join("\n")}`);
   console.log("\nAll smoke checks passed.");
