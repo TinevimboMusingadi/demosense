@@ -5,3 +5,10 @@ import { HelpView } from "@/views/ops";
 
 export const metadata: Metadata = { title: "Help center" };
 
+export default function Page() {
+  return (
+    <Suspense fallback={<Skeleton className="h-64" />}>
+      <HelpView />
+    </Suspense>
+  );
+}
