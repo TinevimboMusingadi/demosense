@@ -5,3 +5,10 @@ import { ProfileView } from "@/views/people";
 
 export const metadata: Metadata = { title: "Profile" };
 
+export default function Page() {
+  return (
+    <Suspense fallback={<Skeleton className="h-64" />}>
+      <ProfileView />
+    </Suspense>
+  );
+}
