@@ -1,28 +1,17 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { MessageSquare } from "lucide-react";
+import { MessageSquare, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState, type FormEvent } from "react";
 import { api, type Comment } from "@/lib/api";
-import { timeAgo } from "@/lib/format";
+import { plural, timeAgo } from "@/lib/format";
 import { useComments, useMe } from "@/lib/hooks";
+import { buildTree, type TreeNode } from "@/lib/tree";
 import { VoteButtons } from "./posts";
 import { Avatar, ErrorBox, Skeleton } from "./ui";
 
-type Node = Comment & { children: Node[] };
-
-function buildTree(list: Comment[]): Node[] {
-  const byId = new Map<number, Node>();
-  const roots: Node[] = [];
-  for (const c of list) byId.set(c.id, { ...c, children: [] });
-  for (const c of list) {
-    const node = byId.get(c.id)!;
-    const parent = c.parent_id ? byId.get(c.parent_id) : undefined;
-    (parent ? parent.children : roots).push(node);
-  }
-  return roots;
-}
+type Node = TreeNode<Comment>;
 
 export function CommentForm({ postId, parentId, onDone }: { postId: number; parentId?: number; onDone?: () => void }) {
   const { data: me } = useMe();
@@ -81,8 +70,15 @@ export function CommentForm({ postId, parentId, onDone }: { postId: number; pare
 }
 
 function CommentNode({ node, postId }: { node: Node; postId: number }) {
+  const { data: me } = useMe();
+  const qc = useQueryClient();
   const [replying, setReplying] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const remove = async () => {
+    if (!confirm("Delete this comment? Replies stay visible.")) return;
+    await api(`/comments/${node.id}`, { method: "DELETE" });
+    qc.invalidateQueries({ queryKey: ["comments", postId] });
+  };
   return (
     <div className="relative">
       <div className="flex gap-2.5">
@@ -113,7 +109,7 @@ function CommentNode({ node, postId }: { node: Node; postId: number }) {
             <span>· {timeAgo(node.created_at)}</span>
             {collapsed && (
               <button className="font-semibold text-blue" onClick={() => setCollapsed(false)}>
-                [+{node.children.length} replies]
+                [+{plural(node.children.length, "reply", "replies")}]
               </button>
             )}
           </div>
@@ -126,6 +122,15 @@ function CommentNode({ node, postId }: { node: Node; postId: number }) {
                 onClick={() => setReplying((r) => !r)}
               >
                 <MessageSquare size={13} /> Reply
+              </button>
+            )}
+            {!node.is_deleted && me && node.author?.id === me.id && (
+              <button
+                className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold text-muted hover:bg-surface-2"
+                onClick={remove}
+                aria-label="Delete comment"
+              >
+                <Trash2 size={13} /> Delete
               </button>
             )}
           </div>
