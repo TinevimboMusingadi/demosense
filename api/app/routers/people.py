@@ -1,7 +1,7 @@
 """Member expertise directory and public profiles."""
 
 from fastapi import APIRouter, HTTPException
-from sqlalchemy import func, or_, select
+from sqlalchemy import any_, func, literal, or_, select
 from sqlalchemy.orm import selectinload
 
 from app.deps import DB, CurrentUser
@@ -24,7 +24,7 @@ async def directory(db: DB, viewer: CurrentUser, q: str | None = None, skill: st
         stmt = stmt.where(or_(User.name.ilike(like), User.bio.ilike(like), User.title.ilike(like),
                               func.array_to_string(User.expertise, " ").ilike(like)))
     if skill:
-        stmt = stmt.where(User.expertise.any(skill))
+        stmt = stmt.where(literal(skill) == any_(User.expertise))
     if county:
         stmt = stmt.join(County, County.id == User.county_id).where(County.fips == county)
     if availability:

@@ -10,7 +10,7 @@ from collections import Counter
 from datetime import UTC, datetime, timedelta
 
 import anthropic
-from sqlalchemy import select
+from sqlalchemy import any_, literal, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -77,7 +77,7 @@ async def gather(db: AsyncSession, scope: str, days: int) -> tuple[list[Post], s
         stmt = stmt.where(Post.community_id.in_(await community_subtree_ids(db, c.id)))
         label = c.name
     elif kind == "tag":
-        stmt = stmt.where(Post.issue_tags.any(value))
+        stmt = stmt.where(literal(value) == any_(Post.issue_tags))
         label = f"Issue: {value}"
     return list((await db.scalars(stmt)).all()), label
 
