@@ -4,7 +4,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { MapPin, Video } from "lucide-react";
+import { MapPin, Plus, Video } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -12,7 +12,7 @@ import { EmptyState, ErrorBox, PageHeader, Skeleton } from "@/components/ui";
 import { api, type EventItem, type Ticket } from "@/lib/api";
 import { hasRole } from "@/lib/constants";
 import { prettyEnum, timeAgo } from "@/lib/format";
-import { useMe } from "@/lib/hooks";
+import { useMe, useMyCommunities } from "@/lib/hooks";
 
 const KIND_COLORS: Record<string, string> = {
   meeting: "var(--t-sky)",
@@ -23,7 +23,70 @@ const KIND_COLORS: Record<string, string> = {
   training: "var(--surface-2)",
 };
 
+const EVENT_KINDS = ["meeting", "canvass", "phonebank", "fundraiser", "townhall", "training"];
+
+/** Officers and leaders add events; the API checks they manage the chosen community. */
+function AddEventForm({ onDone }: { onDone: () => void }) {
+  const { data: me } = useMe();
+  const qc = useQueryClient();
+  const mine = useMyCommunities(!!me);
+  const [f, setF] = useState({ community_slug: "", title: "", kind: "meeting", starts_at: "", location: "", is_virtual: false, description: "" });
+  const [error, setError] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+  const community = f.community_slug || mine.data?.[0]?.slug || "";
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      await api("/events", { method: "POST", json: { ...f, community_slug: community, starts_at: new Date(f.starts_at).toISOString() } });
+      qc.invalidateQueries({ queryKey: ["events"] });
+      onDone();
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+    setF({ ...f, [k]: e.target.type === "checkbox" ? (e.target as HTMLInputElement).checked : e.target.value });
+  return (
+    <form onSubmit={submit} className="card mb-5 space-y-3 p-5">
+      <h2 className="font-bold">Add an event</h2>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label className="label" htmlFor="ev-c">Community</label>
+          <select id="ev-c" className="input" value={community} onChange={set("community_slug")} required>
+            {mine.data?.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+          </select>
+        </div>
+        <div>
+          <label className="label" htmlFor="ev-k">Type</label>
+          <select id="ev-k" className="input" value={f.kind} onChange={set("kind")}>
+            {EVENT_KINDS.map((k) => <option key={k} value={k}>{prettyEnum(k)}</option>)}
+          </select>
+        </div>
+      </div>
+      <div><label className="label" htmlFor="ev-t">Title</label><input id="ev-t" className="input" required minLength={3} value={f.title} onChange={set("title")} /></div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div><label className="label" htmlFor="ev-s">Starts</label><input id="ev-s" className="input" type="datetime-local" required value={f.starts_at} onChange={set("starts_at")} /></div>
+        <div><label className="label" htmlFor="ev-l">Location</label><input id="ev-l" className="input" placeholder="Address or Zoom" value={f.location} onChange={set("location")} /></div>
+      </div>
+      <label className="flex items-center gap-2 text-sm font-medium">
+        <input type="checkbox" className="h-5 w-5 accent-[var(--ds-blue)]" checked={f.is_virtual} onChange={set("is_virtual")} /> Online event
+      </label>
+      {error ? <ErrorBox error={error} /> : null}
+      <div className="flex justify-end gap-2">
+        <button type="button" className="btn btn-sm" onClick={onDone}>Cancel</button>
+        <button className="btn btn-sm btn-primary" disabled={busy || !community}>{busy ? "Saving…" : "Add event"}</button>
+      </div>
+    </form>
+  );
+}
+
 export function CalendarView() {
+  const { data: me } = useMe();
+  const [adding, setAdding] = useState(false);
   const sp = useSearchParams();
   const community = sp.get("community") ?? undefined;
   const [kind, setKind] = useState<string | undefined>();
@@ -37,7 +100,13 @@ export function CalendarView() {
     <div className="mx-auto max-w-4xl">
       <PageHeader title="Calendar" color="var(--ds-sky)" subtitle={community ? `Events for d/${community} and its clubs.` : "Every club, county and caucus event across California, next 60 days."}>
         {community && <Link href="/calendar" className="btn btn-sm">Show all</Link>}
+        {me && !adding && (
+          <button className="btn btn-sm btn-red" onClick={() => setAdding(true)}>
+            <Plus size={14} strokeWidth={3} /> Add event
+          </button>
+        )}
       </PageHeader>
+      {adding && <AddEventForm onDone={() => setAdding(false)} />}
       <div className="mb-4 flex flex-wrap gap-2">
         {[undefined, ...Object.keys(KIND_COLORS)].map((k) => (
           <button key={k ?? "all"} onClick={() => setKind(k)} className={clsx("chip !px-3 !py-1 !text-sm", kind === k ? "bg-ink text-surface" : "bg-surface")}>
