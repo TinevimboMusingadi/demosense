@@ -6,3 +6,8 @@ const { chromium } = require("playwright");
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const stamp = Date.now();
+const step = (msg) => console.log(`✓ ${msg}`);
+
+(async () => {
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
