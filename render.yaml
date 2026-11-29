@@ -1,0 +1,53 @@
+# Render blueprint: API + background worker + Postgres + Redis (Key Value).
+# The Next.js web app deploys to Vercel with API_URL pointing at the API service.
+services:
+  - type: web
+    name: demosense-api
+    runtime: docker
+    rootDir: api
+    healthCheckPath: /health
+    plan: starter
+    scaling:
+      minInstances: 1
+      maxInstances: 4
+      targetCPUPercent: 70
+    envVars:
+      - key: ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase: { name: demosense-db, property: connectionString }
+      - key: REDIS_URL
+        fromService: { type: keyvalue, name: demosense-redis, property: connectionString }
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: CORS_ORIGINS
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+  - type: worker
+    name: demosense-worker
+    runtime: docker
+    rootDir: api
+    dockerCommand: arq app.workers.worker.WorkerSettings
+    plan: starter
+    envVars:
+      - key: ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase: { name: demosense-db, property: connectionString }
+      - key: REDIS_URL
+        fromService: { type: keyvalue, name: demosense-redis, property: connectionString }
+      - key: JWT_SECRET
+        fromService: { type: web, name: demosense-api, envVarKey: JWT_SECRET }
+      - key: ANTHROPIC_API_KEY
+        sync: false
+  - type: keyvalue
+    name: demosense-redis
+    plan: starter
+    ipAllowList: []
+databases:
+  - name: demosense-db
+    plan: basic-1gb
+    postgresMajorVersion: "16"
