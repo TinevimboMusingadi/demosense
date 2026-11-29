@@ -14,3 +14,12 @@ import { hasRole } from "@/lib/constants";
 import { prettyEnum, timeAgo } from "@/lib/format";
 import { useMe } from "@/lib/hooks";
 
+const KIND_COLORS: Record<string, string> = {
+  meeting: "var(--t-sky)",
+  canvass: "var(--t-blue)",
+  phonebank: "var(--t-sky)",
+  fundraiser: "var(--t-red)",
+  townhall: "var(--t-purple)",
+  training: "var(--surface-2)",
+};
+
