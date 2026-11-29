@@ -1,13 +1,13 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Check, HeartPulse, MapPinned, RefreshCw, Sparkles, TrendingUp } from "lucide-react";
+import { AlertTriangle, Check, HeartPulse, MapPinned, RefreshCw, Sparkles, Trophy, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { CountyMap, HBar, KpiTile, Sparkline, TrendChart } from "@/components/charts";
-import { PageHeader, ErrorBox, Skeleton, EmptyState } from "@/components/ui";
+import { CommunityIcon, PageHeader, ErrorBox, Skeleton, EmptyState } from "@/components/ui";
 import { api, type Alert, type ClubHealthRow, type CountyStat, type Kpi, type Summary, type TrendPoint } from "@/lib/api";
 import { hasRole, POST_TYPES, type PostTypeKey } from "@/lib/constants";
 import { timeAgo } from "@/lib/format";
@@ -170,6 +170,36 @@ function AlertsPanel({ county }: { county?: string }) {
   );
 }
 
+type LeaderRow = { slug: string; name: string; color: string; posts: number; members: number };
+
+function LeaderboardPanel({ days }: { days: number }) {
+  const rows = useQuery({ queryKey: ["leaderboard", days], queryFn: () => api<LeaderRow[]>("/dashboard/leaderboard", { query: { days } }) });
+  const max = Math.max(...(rows.data ?? []).map((r) => r.posts), 1);
+  return (
+    <Panel title={`Most active clubs (${days} days)`} icon={<Trophy size={18} className="text-blue" />}>
+      {rows.isLoading && <Skeleton className="h-40" />}
+      {rows.data?.length === 0 && <p className="text-sm text-muted">No club posts in this period.</p>}
+      <ol className="space-y-2">
+        {rows.data?.map((r, i) => (
+          <li key={r.slug} className="grid grid-cols-[1.25rem_1fr_auto] items-center gap-2 text-sm">
+            <span className="font-mono text-xs text-muted">{i + 1}</span>
+            <div className="min-w-0">
+              <Link href={`/d/${r.slug}`} className="flex items-center gap-2 font-semibold hover:text-blue">
+                <CommunityIcon name={r.name} color={r.color} size={20} />
+                <span className="truncate">{r.name}</span>
+              </Link>
+              <div className="mt-1 h-1.5 rounded-full bg-surface-2">
+                <div className="h-full rounded-full" style={{ width: `${(r.posts / max) * 100}%`, background: "var(--series-1)" }} />
+              </div>
+            </div>
+            <span className="text-right font-mono text-xs"><b>{r.posts}</b> posts</span>
+          </li>
+        ))}
+      </ol>
+    </Panel>
+  );
+}
+
 function ClubHealthPanel({ community }: { community?: string }) {
   const rows = useQuery({ queryKey: ["club-health", community ?? "all"], queryFn: () => api<ClubHealthRow[]>("/club-health", { query: { community } }), retry: false });
   return (
@@ -295,7 +325,10 @@ export function DashboardView() {
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[1fr_1.4fr]">
-        <AlertsPanel county={county} />
+        <div className="space-y-5">
+          <AlertsPanel county={county} />
+          {!county && <LeaderboardPanel days={days} />}
+        </div>
         <ClubHealthPanel community={countySlug} />
       </div>
     </div>
