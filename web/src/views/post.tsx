@@ -10,7 +10,7 @@ import { AlertsCard, Rail, RailCard } from "@/components/rail";
 import { CommunityIcon, ErrorBox, PostSkeleton, SeverityBadge, TagChip, TypeBadge } from "@/components/ui";
 import { api, type Post } from "@/lib/api";
 import { POST_TYPES, type PostTypeKey } from "@/lib/constants";
-import { prettyEnum } from "@/lib/format";
+import { plural, prettyEnum } from "@/lib/format";
 import { useMe, usePost } from "@/lib/hooks";
 
 const FIELD_LABELS: Record<string, string> = {
@@ -123,7 +123,7 @@ function Detail({ post }: { post: Post }) {
         </div>
       </div>
       <div className="border-t-2 border-ink p-4 sm:p-6">
-        <h2 className="mb-3 font-bold">{post.comment_count} comments</h2>
+        <h2 className="mb-3 font-bold">{plural(post.comment_count, "comment")}</h2>
         <CommentForm postId={post.id} />
         <div className="mt-5">
           <CommentTree postId={post.id} />

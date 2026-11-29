@@ -181,7 +181,7 @@ export function PostCard({ post }: { post: Post }) {
             className="ml-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-muted hover:bg-surface-2"
           >
             <MessageSquare size={14} /> {post.comment_count}
-            <span className="hidden sm:inline">comments</span>
+            <span className="hidden sm:inline">{post.comment_count === 1 ? "comment" : "comments"}</span>
           </Link>
           <button
             className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-muted hover:bg-surface-2"

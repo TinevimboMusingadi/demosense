@@ -30,3 +30,8 @@ export function initials(name: string): string {
 export function prettyEnum(s: string): string {
   return s.replace(/_/g, " ").toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
 }
+
+/** "1 comment", "3 comments", "0 responses". */
+export function plural(n: number, word: string, pluralWord = `${word}s`): string {
+  return `${n} ${n === 1 ? word : pluralWord}`;
+}
