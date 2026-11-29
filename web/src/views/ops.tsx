@@ -85,3 +85,84 @@ export function CalendarView() {
 
 const STATUS_COLORS: Record<string, string> = { OPEN: "var(--ds-sky)", IN_PROGRESS: "var(--t-sky)", RESOLVED: "var(--t-blue)" };
 
+export function HelpView() {
+  const { data: me, isPending: isLoading } = useMe();
+  const qc = useQueryClient();
+  const staff = hasRole(me?.role, "STATE");
+  const [all, setAll] = useState(false);
+  const tickets = useQuery({ queryKey: ["tickets", all], queryFn: () => api<Ticket[]>("/help", { query: { all } }), enabled: !!me });
+  const [form, setForm] = useState({ subject: "", body: "", category: "general" });
+  const [error, setError] = useState<unknown>(null);
+  const [sent, setSent] = useState(false);
+  if (isLoading) return <Skeleton className="h-64" />;
+  if (!me) return <EmptyState title="Sign in to contact the help center"><Link href="/login?next=/help" className="btn btn-primary mt-2">Sign in</Link></EmptyState>;
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    try {
+      await api("/help", { method: "POST", json: form });
+      setForm({ subject: "", body: "", category: "general" });
+      setSent(true);
+      qc.invalidateQueries({ queryKey: ["tickets"] });
+    } catch (err) {
+      setError(err);
+    }
+  };
+  const update = async (id: number, status: string) => {
+    const resolution = status === "RESOLVED" ? prompt("Resolution note for the member:") ?? "" : undefined;
+    await api(`/help/${id}`, { method: "PATCH", json: { status, resolution } });
+    qc.invalidateQueries({ queryKey: ["tickets"] });
+  };
+  return (
+    <div className="mx-auto max-w-4xl">
+      <PageHeader title="Help center" color="var(--flag-red)" subtitle="Questions, problems or ideas? Open a ticket — every issue is tracked to resolution." />
+      <div className="grid gap-5 lg:grid-cols-[1fr_1.2fr]">
+        <form onSubmit={submit} className="card h-fit space-y-3 p-5">
+          <h2 className="font-bold">New request</h2>
+          <div>
+            <label className="label" htmlFor="h-cat">Category</label>
+            <select id="h-cat" className="input" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+              {["general", "account", "technical", "data", "abuse", "feature"].map((c) => <option key={c} value={c}>{prettyEnum(c)}</option>)}
+            </select>
+          </div>
+          <div><label className="label" htmlFor="h-sub">Subject</label><input id="h-sub" className="input" required minLength={4} value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} /></div>
+          <div><label className="label" htmlFor="h-body">Details</label><textarea id="h-body" className="input min-h-28" required minLength={4} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} /></div>
+          {error ? <ErrorBox error={error} /> : null}
+          {sent && <p className="text-sm font-semibold text-good">Thanks — we&apos;ve got it.</p>}
+          <button className="btn btn-primary w-full">Send</button>
+        </form>
+        <div>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="font-bold">{all ? "All tickets" : "Your tickets"}</h2>
+            {staff && (
+              <div className="seg">
+                <button data-active={!all} onClick={() => setAll(false)}>Mine</button>
+                <button data-active={all} onClick={() => setAll(true)}>All (staff)</button>
+              </div>
+            )}
+          </div>
+          {tickets.data?.length === 0 && <p className="text-sm text-muted">No tickets yet.</p>}
+          <ul className="space-y-3">
+            {tickets.data?.map((t) => (
+              <li key={t.id} className="card-flat p-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="chip" style={{ background: STATUS_COLORS[t.status], color: "#1e1e1e" }}>{prettyEnum(t.status)}</span>
+                  <span className="text-xs text-muted">#{t.id} · {prettyEnum(t.category)} · {timeAgo(t.created_at)}{all ? ` · ${t.user.name}` : ""}</span>
+                </div>
+                <div className="mt-1.5 font-bold">{t.subject}</div>
+                <p className="text-sm text-muted">{t.body}</p>
+                {t.resolution && <p className="mt-2 rounded-xl bg-tblue px-3 py-2 text-sm"><b>Resolution:</b> {t.resolution}</p>}
+                {staff && all && t.status !== "RESOLVED" && (
+                  <div className="mt-2 flex gap-2">
+                    {t.status === "OPEN" && <button className="btn btn-sm" onClick={() => update(t.id, "IN_PROGRESS")}>Start</button>}
+                    <button className="btn btn-sm btn-primary" onClick={() => update(t.id, "RESOLVED")}>Resolve</button>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}
