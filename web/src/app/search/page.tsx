@@ -5,3 +5,10 @@ import { SearchView } from "@/views/collections";
 
 export const metadata: Metadata = { title: "Search" };
 
+export default function Page() {
+  return (
+    <Suspense fallback={<Skeleton className="h-64" />}>
+      <SearchView />
+    </Suspense>
+  );
+}
