@@ -5,3 +5,10 @@ import { LibraryView } from "@/views/collections";
 
 export const metadata: Metadata = { title: "How-to library" };
 
+export default function Page() {
+  return (
+    <Suspense fallback={<Skeleton className="h-64" />}>
+      <LibraryView />
+    </Suspense>
+  );
+}
