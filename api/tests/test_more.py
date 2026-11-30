@@ -311,3 +311,13 @@ async def test_uploads_explain_when_not_configured(client, world):
     assert r.status_code == 501
     bad = await client.post("/uploads", json={"filename": "x.exe", "content_type": "application/x-msdownload"})
     assert bad.status_code == 422
+
+
+def test_database_url_normalisation_for_hosted_postgres():
+    from app.db import normalize_url
+
+    url, args = normalize_url("postgres://u:p@ep-x-pooler.us-east-2.aws.neon.tech/db?sslmode=require&channel_binding=require")
+    assert url == "postgresql+asyncpg://u:p@ep-x-pooler.us-east-2.aws.neon.tech/db"
+    assert args == {"ssl": "require", "statement_cache_size": 0}
+    url, args = normalize_url("postgresql+asyncpg://u:p@localhost/db")
+    assert url == "postgresql+asyncpg://u:p@localhost/db" and args == {}
