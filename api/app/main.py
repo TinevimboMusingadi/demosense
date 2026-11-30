@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
+from app.bootstrap import ensure_ready
 from app.config import settings
 from app.db import engine
 from app.ratelimit import RateLimitMiddleware
@@ -36,6 +37,12 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.middleware("http")
+async def bootstrap_database(request, call_next):
+    await ensure_ready()
+    return await call_next(request)
+
 
 for r in (auth, communities, posts, comments, votes, surveys, club_health, dashboard, summaries, people, events,
           help, meta):
