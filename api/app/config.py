@@ -8,7 +8,11 @@ class Settings(BaseSettings):
 
     env: str = "development"
     database_url: str = "postgresql+asyncpg://demosense:demosense@localhost:5432/demosense"
-    redis_url: str = "redis://localhost:6379/0"
+    # Empty = no Redis: rate limiting is off and AI briefs run in-process (fine for demos and serverless).
+    redis_url: str = ""
+    # Run migrations (and seed demo data into an empty database) when the app starts. Used on Vercel.
+    auto_migrate: bool = False
+    seed_demo_data: bool = False
 
     jwt_secret: str = "dev-only-change-me-dev-only-change-me"
     access_token_minutes: int = 15

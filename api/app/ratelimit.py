@@ -33,7 +33,7 @@ def _bucket(request: Request) -> tuple[str, int]:
 
 class RateLimitMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
-        if not settings.rate_limit_enabled or request.url.path in ("/health", "/docs", "/openapi.json"):
+        if not settings.rate_limit_enabled or not settings.redis_url or request.url.path in ("/health", "/docs", "/openapi.json"):
             return await call_next(request)
         ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (
             request.client.host if request.client else "unknown"
