@@ -99,6 +99,15 @@ It registers a member, files a report, comments, votes, answers a survey and che
 
 ## Deploy
 
+### Quick demo: everything on Vercel
+
+1. **API project**: import the repo into Vercel with **Root Directory = `api`** (it uses `api/vercel.json`). Add a Neon Postgres database from the Vercel Storage tab and connect it to this project, which sets `DATABASE_URL`. Then set `JWT_SECRET` (a long random string), `COOKIE_SECURE=true`, `ENV=production`, `AUTO_MIGRATE=true` and `SEED_DEMO_DATA=true`. The first request creates the tables and loads the demo data.
+2. **Web project**: import the repo again with **Root Directory = `web`** and set `API_URL` to the API project's URL.
+
+Without Redis, rate limiting is off and AI briefs are written in-process. Move the API to Render, below, when you need the background worker.
+
+### Production: API on Render
+
 1. **Database, API and worker on Render**: create a Blueprint from `render.yaml`. Set `CORS_ORIGINS` to your web URL. Optionally set `ANTHROPIC_API_KEY`.
 2. **Web on Vercel**: import the repo with **Root Directory = `web`**. Set `API_URL` to the Render API URL.
 3. Seed demo data once, if you want it, from a Render shell with `python -m seed.seed`.
