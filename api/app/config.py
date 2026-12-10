@@ -8,6 +8,8 @@ class Settings(BaseSettings):
 
     env: str = "development"
     database_url: str = "postgresql+asyncpg://demosense:demosense@localhost:5432/demosense"
+    # Optional Postgres schema for all DemoSense tables, so the app can share a database with other apps.
+    db_schema: str = ""
     # Empty = no Redis: rate limiting is off and AI briefs run in-process (fine for demos and serverless).
     redis_url: str = ""
     # Send AI briefs to the arq background worker. Needs REDIS_URL and a running worker; when off,

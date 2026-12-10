@@ -20,6 +20,8 @@ services:
         generateValue: true
       - key: COOKIE_SECURE
         value: "true"
+      - key: DB_SCHEMA # keeps DemoSense's tables separate if the database is shared with another app
+        value: demosense
       - key: AUTO_MIGRATE
         value: "true"
       - key: SEED_DEMO_DATA

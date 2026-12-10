@@ -1,4 +1,5 @@
 import os
+import re
 from collections.abc import AsyncIterator
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
@@ -35,13 +36,20 @@ def normalize_url(url: str) -> tuple[str, dict]:
     return urlunsplit(parts._replace(query=urlencode(query))), connect_args
 
 
-DATABASE_URL, _CONNECT_ARGS = normalize_url(settings.database_url)
+DATABASE_URL, CONNECT_ARGS = normalize_url(settings.database_url)
+
+DB_SCHEMA = settings.db_schema.strip()
+if DB_SCHEMA:
+    if not re.fullmatch(r"[a-z_][a-z0-9_]{0,62}", DB_SCHEMA):
+        raise ValueError("DB_SCHEMA must be a lowercase Postgres identifier")
+    # Every connection resolves unqualified table names in this schema only.
+    CONNECT_ARGS["server_settings"] = {"search_path": DB_SCHEMA}
 
 # Serverless (Vercel) functions are frozen between requests, so pooled connections go stale; open one per
 # request there and let the database-side pooler (e.g. Neon's) do the pooling. Long-running servers pool.
 SERVERLESS = bool(os.environ.get("VERCEL"))
 _engine_kwargs = {"poolclass": NullPool} if SERVERLESS else {"pool_size": 10, "max_overflow": 20, "pool_pre_ping": True}
-engine = create_async_engine(DATABASE_URL, connect_args=_CONNECT_ARGS, **_engine_kwargs)
+engine = create_async_engine(DATABASE_URL, connect_args=CONNECT_ARGS, **_engine_kwargs)
 SessionLocal = async_sessionmaker(engine, expire_on_commit=False)
 
 

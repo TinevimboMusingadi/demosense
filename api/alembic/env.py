@@ -1,9 +1,9 @@
 import asyncio
 from logging.config import fileConfig
 
-from sqlalchemy import pool
+from sqlalchemy import pool, text
 from sqlalchemy.engine import Connection
-from sqlalchemy.ext.asyncio import async_engine_from_config
+from sqlalchemy.ext.asyncio import create_async_engine
 
 from alembic import context
 
@@ -21,7 +21,7 @@ if config.config_file_name is not None:
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
 from app import models  # noqa: E402,F401  (registers tables)
-from app.db import DATABASE_URL, Base  # noqa: E402
+from app.db import CONNECT_ARGS, DATABASE_URL, DB_SCHEMA, Base  # noqa: E402
 
 config.set_main_option("sqlalchemy.url", DATABASE_URL)
 target_metadata = Base.metadata
@@ -57,7 +57,9 @@ def run_migrations_offline() -> None:
 
 
 def do_run_migrations(connection: Connection) -> None:
-    context.configure(connection=connection, target_metadata=target_metadata)
+    # With DB_SCHEMA set, tables and Alembic's version table live in that schema (see app.db).
+    context.configure(connection=connection, target_metadata=target_metadata,
+                      version_table_schema=DB_SCHEMA or None)
 
     with context.begin_transaction():
         context.run_migrations()
@@ -69,11 +71,11 @@ async def run_async_migrations() -> None:
 
     """
 
-    connectable = async_engine_from_config(
-        config.get_section(config.config_ini_section, {}),
-        prefix="sqlalchemy.",
-        poolclass=pool.NullPool,
-    )
+    connectable = create_async_engine(DATABASE_URL, connect_args=CONNECT_ARGS, poolclass=pool.NullPool)
+
+    if DB_SCHEMA:
+        async with connectable.begin() as conn:
+            await conn.execute(text(f'CREATE SCHEMA IF NOT EXISTS "{DB_SCHEMA}"'))
 
     async with connectable.connect() as connection:
         await connection.run_sync(do_run_migrations)
