@@ -10,6 +10,9 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://demosense:demosense@localhost:5432/demosense"
     # Empty = no Redis: rate limiting is off and AI briefs run in-process (fine for demos and serverless).
     redis_url: str = ""
+    # Send AI briefs to the arq background worker. Needs REDIS_URL and a running worker; when off,
+    # briefs are written during the request and Redis (if set) is used only for rate limiting.
+    background_worker: bool = False
     # Run migrations (and seed demo data into an empty database) when the app starts. Used on Vercel.
     auto_migrate: bool = False
     seed_demo_data: bool = False

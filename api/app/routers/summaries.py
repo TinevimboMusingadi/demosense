@@ -37,7 +37,7 @@ async def request_summary(data: SummaryRequest, request: Request, db: DB,
     await audit(db, request, user, "summary.request", data.scope, days=data.days)
     await db.commit()
     await db.refresh(s)
-    if settings.redis_url:
+    if settings.redis_url and settings.background_worker:
         try:
             pool = await create_pool(RedisSettings.from_dsn(settings.redis_url), retry=0)
             await pool.enqueue_job("generate_summary", s.id)

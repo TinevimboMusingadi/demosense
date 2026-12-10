@@ -21,6 +21,7 @@ services:
     environment: &apienv
       DATABASE_URL: postgresql+asyncpg://demosense:demosense@db:5432/demosense
       REDIS_URL: redis://redis:6379/0
+      BACKGROUND_WORKER: "true"
       JWT_SECRET: dev-only-change-me-dev-only-change-me
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     ports: ["8000:8000"]
