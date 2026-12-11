@@ -38,6 +38,8 @@ function useMeQuery() {
       }
     },
     staleTime: 60_000,
+    // Don't keep the header in a loading state while the API is down or waking up: fail fast to "Sign in".
+    retry: false,
   });
 }
 
