@@ -120,7 +120,7 @@ export function PageHeader({
     <div className="card dot-grid relative mb-5 overflow-hidden p-5 sm:p-6">
       <div className="absolute inset-y-0 left-0 w-2" style={{ background: color }} />
       <ShapeCluster className="pointer-events-none absolute -right-4 -bottom-3 hidden h-28 w-44 opacity-90 sm:block" />
-      <div className="relative max-w-2xl pl-2">
+      <div className="relative max-w-3xl pl-2 sm:pr-44">
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
         {subtitle && <p className="mt-1.5 text-muted">{subtitle}</p>}
         {children && <div className="mt-4 flex flex-wrap gap-2">{children}</div>}

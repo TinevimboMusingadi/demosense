@@ -20,7 +20,7 @@ export function HomeView() {
       <div className="min-w-0 flex-1 space-y-4">
         <section className="card dot-grid relative overflow-hidden p-5">
           <ShapeCluster className="pointer-events-none absolute -top-2 -right-6 hidden h-32 w-48 sm:block" />
-          <div className="relative max-w-xl">
+          <div className="relative max-w-2xl sm:pr-48">
             <p className="text-sm font-semibold text-blue">{me ? `Welcome back, ${me.name.split(" ")[0]}` : "DemoSense"}</p>
             <h1 className="mt-0.5 text-2xl font-bold tracking-tight sm:text-3xl">What&apos;s happening in your community?</h1>
             <p className="mt-1 text-sm text-muted">
