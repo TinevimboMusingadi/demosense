@@ -259,7 +259,7 @@ export function FeedView({ base = {}, showTypeFilter = true }: { base?: FeedPara
 
       {feed.isLoading && [0, 1, 2].map((i) => <PostSkeleton key={i} />)}
       {feed.error && <ErrorBox error={feed.error} />}
-      {!feed.isLoading && items.length === 0 && (
+      {!feed.isLoading && !feed.error && items.length === 0 && (
         <EmptyState title="Nothing here yet">Be the first to file a report or start a discussion.</EmptyState>
       )}
       {items.map((p) => (

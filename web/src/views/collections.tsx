@@ -11,7 +11,7 @@ import { useState, type FormEvent } from "react";
 import { HBar } from "@/components/charts";
 import { FeedView, PostCard } from "@/components/posts";
 import { Rail, RailCard } from "@/components/rail";
-import { EmptyState, PageHeader, PostSkeleton } from "@/components/ui";
+import { EmptyState, ErrorBox, PageHeader, PostSkeleton } from "@/components/ui";
 import { api } from "@/lib/api";
 import { prettyEnum } from "@/lib/format";
 import { useFeed, useMe } from "@/lib/hooks";
@@ -91,7 +91,8 @@ export function LibraryView() {
       </div>
       <div className="space-y-3">
         {feed.isLoading && <PostSkeleton />}
-        {!feed.isLoading && items.length === 0 && <EmptyState title="No guides in this category yet">Know how it&apos;s done? Write the first one.</EmptyState>}
+        {feed.error && <ErrorBox error={feed.error} />}
+        {!feed.isLoading && !feed.error && items.length === 0 && <EmptyState title="No guides in this category yet">Know how it&apos;s done? Write the first one.</EmptyState>}
         {items.map((p) => <PostCard key={p.id} post={p} />)}
       </div>
     </div>
@@ -117,7 +118,8 @@ export function SearchView() {
       </form>
       {q && <p className="text-sm text-muted">Results for <b className="text-text">&ldquo;{q}&rdquo;</b></p>}
       {feed.isLoading && q && <PostSkeleton />}
-      {q && !feed.isLoading && items.length === 0 && <EmptyState title="No matches">Try fewer or different words.</EmptyState>}
+      {q && feed.error && <ErrorBox error={feed.error} />}
+      {q && !feed.isLoading && !feed.error && items.length === 0 && <EmptyState title="No matches">Try fewer or different words.</EmptyState>}
       {q && items.map((p) => <PostCard key={p.id} post={p} />)}
       {!q && <FeedView />}
     </div>

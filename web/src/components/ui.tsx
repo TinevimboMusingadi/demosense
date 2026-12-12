@@ -2,7 +2,8 @@
 
 import clsx from "clsx";
 import Link from "next/link";
-import { Inbox } from "lucide-react";
+import { CloudOff, Inbox } from "lucide-react";
+import { ApiError } from "@/lib/api";
 import type { ReactNode } from "react";
 import { POST_TYPES, SEVERITY, TAG_COLORS, type PostTypeKey } from "@/lib/constants";
 import { initials } from "@/lib/format";
@@ -88,7 +89,26 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
   );
 }
 
+/** True when the API could not be reached at all (down, waking up, or misconfigured), not a normal error reply. */
+export function isServerUnavailable(error: unknown): boolean {
+  return (error instanceof ApiError && error.status >= 500) || error instanceof TypeError;
+}
+
 export function ErrorBox({ error }: { error: unknown }) {
+  if (isServerUnavailable(error)) {
+    return (
+      <div className="card flex flex-col items-center gap-2 p-6 text-center" role="alert">
+        <CloudOff size={32} className="text-muted" aria-hidden="true" />
+        <h3 className="text-base font-bold">Can&apos;t reach the DemoSense server</h3>
+        <p className="max-w-md text-sm text-muted">
+          If the site hasn&apos;t been used for a while it may be waking up, which can take up to a minute.
+        </p>
+        <button className="btn btn-primary btn-sm mt-1" onClick={() => location.reload()}>
+          Try again
+        </button>
+      </div>
+    );
+  }
   return (
     <div className="card-flat border-flag p-4 text-sm" role="alert" style={{ background: "var(--t-red)" }}>
       {error instanceof Error ? error.message : "Something went wrong."}
