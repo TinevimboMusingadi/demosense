@@ -33,7 +33,7 @@ export const POST_TYPES: Record<
     short: "Report",
     icon: AlertTriangle,
     bg: "var(--t-sky)",
-    fg: "#0a3d91",
+    fg: "var(--f-sky)",
     blurb: "Something happening locally that leadership should know about.",
   },
   IMPACT_STORY: {
@@ -41,7 +41,7 @@ export const POST_TYPES: Record<
     short: "Story",
     icon: MessageSquareQuote,
     bg: "var(--t-red)",
-    fg: "#9b1424",
+    fg: "var(--f-red)",
     blurb: "A personal account — mistreatment by an employer, insurer or provider, or how a policy affected you.",
   },
   OPPOSITION: {
@@ -49,7 +49,7 @@ export const POST_TYPES: Record<
     short: "Opposition",
     icon: Megaphone,
     bg: "var(--t-purple)",
-    fg: "#4b2bb3",
+    fg: "var(--f-purple)",
     blurb: "Attack mail, misleading ads, voter suppression or campaign conduct you've seen.",
   },
   SURVEY: {
@@ -57,7 +57,7 @@ export const POST_TYPES: Record<
     short: "Survey",
     icon: ClipboardList,
     bg: "var(--t-sky)",
-    fg: "#0a3d91",
+    fg: "var(--f-sky)",
     blurb: "Ask members questions; answers roll up automatically by county.",
     minRole: "Club officers & up",
   },
@@ -93,7 +93,7 @@ export const POST_TYPES: Record<
     short: "How-to",
     icon: BookOpen,
     bg: "var(--t-sky)",
-    fg: "#0a3d91",
+    fg: "var(--f-sky)",
     blurb: "Canvassing scripts, GOTV checklists, meeting tips — share what works.",
   },
   COMMUNITY_KNOWLEDGE: {
@@ -147,8 +147,8 @@ export const SEQ_RAMP = [1, 2, 3, 4, 5, 6, 7].map((i) => `var(--seq-${i})`);
 
 export const SEVERITY: Record<string, { label: string; bg: string; fg: string }> = {
   low: { label: "Low", bg: "var(--t-blue)", fg: "var(--ds-blue)" },
-  medium: { label: "Medium", bg: "var(--t-warn)", fg: "#7a5200" },
-  high: { label: "High", bg: "#FFD3B5", fg: "#8a3a00" },
+  medium: { label: "Medium", bg: "var(--t-warn)", fg: "var(--f-warn)" },
+  high: { label: "High", bg: "var(--t-orange)", fg: "var(--f-orange)" },
   critical: { label: "Critical", bg: "var(--flag-red)", fg: "#ffffff" },
 };
 

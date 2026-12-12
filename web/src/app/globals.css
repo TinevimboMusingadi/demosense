@@ -1,40 +1,51 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------
-   DemoSense design tokens — "Red, White & Blue Wave"
-   Democratic blue as the brand, flag red and white as accents,
-   thick ink outlines + hard offset shadows for a bold sticker look.
+   DemoSense design tokens — a familiar forum layout.
+   Neutral grey page, white cards with hairline borders, pill buttons;
+   Democratic blue is the accent. Light and dark modes are selected
+   separately (not an automatic inversion).
 ------------------------------------------------------------------- */
 :root {
-  --ds-blue: #0015bc;
-  --ds-blue-strong: #000e85;
+  --ds-blue: #0045ac;
+  --ds-blue-strong: #00358a;
   --ds-navy: #0a1a4f;
-  --ds-sky: #4d8dff;
-  --ds-pale: #e8eeff;
+  --ds-sky: #3a7bd5;
+  --ds-pale: #e5efff;
 
   --flag-red: #d22030;
   --navy-fill: #0a1a4f;
   --star: #ffffff;
-  --good: #188038;
+  --good: #1a7f37;
   --bad: #c5221f;
 
-  /* tints for post types and surfaces (blue / red / purple family) */
-  --t-sky: #d6ebff;
-  --t-blue: #dde6ff;
-  --t-red: #fbdadd;
-  --t-purple: #e6e0f8;
-  --t-steel: #e6e9f2;
-  --t-warn: #ffe9c2; /* status only: warnings / medium severity */
+  /* soft tints for post-type and status flair */
+  --t-sky: #e1efff;
+  --t-blue: #e7ecfb;
+  --t-red: #fde8ea;
+  --t-purple: #efe9fb;
+  --t-steel: #eef0f3;
+  --t-warn: #fff1d6; /* status only: warnings / medium severity */
+  --t-orange: #ffe2cc;
+  /* flair text colours, paired with the tints above */
+  --f-sky: #0a3d91;
+  --f-red: #9b1424;
+  --f-purple: #4b2bb3;
+  --f-warn: #7a5200;
+  --f-orange: #8a3a00;
 
-  --bg: #f4f6ff;
+  --bg: #dae0e6;
   --surface: #ffffff;
-  --surface-2: #eef2ff;
-  --ink: #1e1e1e;
-  --text: #1e1e1e;
-  --muted: #5f6368;
-  --line-soft: #d6dcef;
+  --surface-2: #f6f7f8;
+  --ink: #1a1a1b;
+  --text: #1a1a1b;
+  --muted: #6b6f72;
+  --line-soft: #edeff1;
+  --line-strong: #cccccc;
+  --line-hover: #898989;
   --on-blue: #ffffff;
-  --grid-dot: rgba(0, 21, 188, 0.1);
+  --vote-up: #0045ac;
+  --vote-down: #d22030;
   --series-1: #257de0;
   --series-2: #f47230;
   --series-3: #00b894;
@@ -44,8 +55,8 @@
   --series-7: #6a4ce2;
   --series-8: #ec4647;
   --series-other: #9c9c9c;
-  --chart-grid: #e7e7e7;
-  --chart-axis: #c2c2c2;
+  --chart-grid: #edeff1;
+  --chart-axis: #cccccc;
   --seq-1: #cce3fd;
   --seq-2: #9dc8f7;
   --seq-3: #6aabf1;
@@ -57,30 +68,45 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --ds-blue: #4d7bff;
-    --ds-blue-strong: #7a9cff;
+    --ds-blue: #5b8def;
+    --ds-blue-strong: #84a9f3;
     --ds-navy: #c9d6ff;
-    --ds-sky: #8fb4ff;
-    --ds-pale: #18214a;
+    --ds-sky: #84a9f3;
+    --ds-pale: #1b2638;
     --flag-red: #ff5a66;
     --navy-fill: #2a3d80;
-    --good: #53c556;
+    --good: #46c25a;
     --bad: #ff6b6b;
-    --t-sky: #12304a;
-    --t-blue: #182452;
-    --t-red: #4a1c22;
-    --t-purple: #2b2452;
-    --t-steel: #232b47;
-    --t-warn: #43350b;
-    --bg: #0a0f24;
-    --surface: #131a36;
-    --surface-2: #1a2246;
-    --ink: #e8eaf6;
-    --text: #eef0fb;
-    --muted: #a3abc9;
-    --line-soft: #2a3463;
+    --t-sky: #15283d;
+    --t-blue: #1b2233;
+    --t-red: #3a1c20;
+    --t-purple: #261f3a;
+    --t-steel: #26282b;
+    --t-warn: #3a2f12;
+  --t-orange: #3d2414;
+  --f-sky: #9cc3ff;
+  --f-red: #ff9aa2;
+  --f-purple: #c4b2ff;
+  --f-warn: #f0c35c;
+  --f-orange: #ffb27a;
+    --t-orange: #3d2414;
+    --f-sky: #9cc3ff;
+    --f-red: #ff9aa2;
+    --f-purple: #c4b2ff;
+    --f-warn: #f0c35c;
+    --f-orange: #ffb27a;
+    --bg: #030303;
+    --surface: #1a1a1b;
+    --surface-2: #272729;
+    --ink: #d7dadc;
+    --text: #d7dadc;
+    --muted: #8e9295;
+    --line-soft: #2a2a2c;
+    --line-strong: #343536;
+    --line-hover: #818384;
     --on-blue: #ffffff;
-    --grid-dot: rgba(143, 180, 255, 0.12);
+    --vote-up: #7aa4f5;
+    --vote-down: #ff6b74;
     --series-1: #338ced;
     --series-2: #e76624;
     --series-3: #00a888;
@@ -90,8 +116,8 @@
     --series-7: #9887ef;
     --series-8: #eb6263;
     --series-other: #7a7a7a;
-    --chart-grid: #2a3463;
-    --chart-axis: #4a5585;
+    --chart-grid: #2a2a2c;
+    --chart-axis: #474748;
     --seq-1: #1b3a6b;
     --seq-2: #1757ac;
     --seq-3: #2370cd;
@@ -103,30 +129,33 @@
 }
 
 :root[data-theme="dark"] {
-  --ds-blue: #4d7bff;
-  --ds-blue-strong: #7a9cff;
+  --ds-blue: #5b8def;
+  --ds-blue-strong: #84a9f3;
   --ds-navy: #c9d6ff;
-  --ds-sky: #8fb4ff;
-  --ds-pale: #18214a;
+  --ds-sky: #84a9f3;
+  --ds-pale: #1b2638;
   --flag-red: #ff5a66;
   --navy-fill: #2a3d80;
-  --good: #53c556;
+  --good: #46c25a;
   --bad: #ff6b6b;
-  --t-sky: #12304a;
-  --t-blue: #182452;
-  --t-red: #4a1c22;
-  --t-purple: #2b2452;
-  --t-steel: #232b47;
-  --t-warn: #43350b;
-  --bg: #0a0f24;
-  --surface: #131a36;
-  --surface-2: #1a2246;
-  --ink: #e8eaf6;
-  --text: #eef0fb;
-  --muted: #a3abc9;
-  --line-soft: #2a3463;
+  --t-sky: #15283d;
+  --t-blue: #1b2233;
+  --t-red: #3a1c20;
+  --t-purple: #261f3a;
+  --t-steel: #26282b;
+  --t-warn: #3a2f12;
+  --bg: #030303;
+  --surface: #1a1a1b;
+  --surface-2: #272729;
+  --ink: #d7dadc;
+  --text: #d7dadc;
+  --muted: #8e9295;
+  --line-soft: #2a2a2c;
+  --line-strong: #343536;
+  --line-hover: #818384;
   --on-blue: #ffffff;
-  --grid-dot: rgba(143, 180, 255, 0.12);
+  --vote-up: #7aa4f5;
+  --vote-down: #ff6b74;
   --series-1: #338ced;
   --series-2: #e76624;
   --series-3: #00a888;
@@ -136,8 +165,8 @@
   --series-7: #9887ef;
   --series-8: #eb6263;
   --series-other: #7a7a7a;
-  --chart-grid: #2a3463;
-  --chart-axis: #4a5585;
+  --chart-grid: #2a2a2c;
+  --chart-axis: #474748;
   --seq-1: #1b3a6b;
   --seq-2: #1757ac;
   --seq-3: #2370cd;
@@ -148,8 +177,9 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-google-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-google-sans-code), ui-monospace, monospace;
+  --font-sans: var(--font-plex), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Numbers use the body font with tabular figures (see .font-mono below), not a code font. */
+  --font-mono: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
 
   --color-blue: var(--ds-blue);
   --color-blue-strong: var(--ds-blue-strong);
@@ -170,12 +200,13 @@
   --color-text: var(--text);
   --color-muted: var(--muted);
   --color-line: var(--line-soft);
+  --color-line-strong: var(--line-strong);
+  --color-line-hover: var(--line-hover);
   --color-on-blue: var(--on-blue);
+  --color-vote-up: var(--vote-up);
+  --color-vote-down: var(--vote-down);
 
-  --radius-card: 20px;
-  --shadow-hard: 4px 4px 0 var(--ink);
-  --shadow-hard-sm: 2px 2px 0 var(--ink);
-  --shadow-hard-lg: 6px 6px 0 var(--ink);
+  --radius-card: 8px;
 }
 
 html {
@@ -194,59 +225,47 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
+  font-size: 14px;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Dotted grid background used on hero areas */
-.dot-grid {
-  background-image: radial-gradient(var(--grid-dot) 1.5px, transparent 1.5px);
-  background-size: 18px 18px;
+.font-mono {
+  font-variant-numeric: tabular-nums;
 }
 
 @layer components {
-  .card {
-    background: var(--surface);
-    border: 2px solid var(--ink);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-hard);
-  }
+  .card,
   .card-flat {
     background: var(--surface);
-    border: 2px solid var(--ink);
+    border: 1px solid var(--line-strong);
     border-radius: var(--radius-card);
   }
   .card-hover {
-    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    transition: border-color 0.12s ease;
   }
   .card-hover:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: var(--shadow-hard-lg);
+    border-color: var(--line-hover);
   }
 
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    border: 2px solid var(--ink);
+    gap: 0.4rem;
+    min-height: 32px;
+    border: 1px solid var(--ds-blue);
     border-radius: 9999px;
-    padding: 0.5rem 1.1rem;
-    font-weight: 600;
-    font-size: 0.925rem;
+    padding: 0.25rem 1rem;
+    font-weight: 700;
+    font-size: 0.875rem;
     line-height: 1.2;
-    background: var(--surface);
-    color: var(--text);
-    box-shadow: var(--shadow-hard-sm);
-    transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s;
+    background: transparent;
+    color: var(--ds-blue);
+    transition: background 0.12s ease, filter 0.12s ease;
     white-space: nowrap;
   }
   .btn:hover {
-    transform: translate(-1px, -1px);
-    box-shadow: 3px 3px 0 var(--ink);
-  }
-  .btn:active {
-    transform: translate(2px, 2px);
-    box-shadow: none;
+    background: color-mix(in srgb, var(--ds-blue) 8%, transparent);
   }
   .btn:disabled {
     opacity: 0.55;
@@ -256,76 +275,91 @@ body {
     background: var(--ds-blue);
     color: var(--on-blue);
   }
+  .btn-primary:hover {
+    background: var(--ds-blue);
+    filter: brightness(1.1);
+  }
   .btn-red {
     background: var(--flag-red);
+    border-color: var(--flag-red);
     color: #ffffff;
+  }
+  .btn-red:hover {
+    background: var(--flag-red);
+    filter: brightness(1.08);
   }
   .btn-ghost {
     border-color: transparent;
-    box-shadow: none;
     background: transparent;
+    color: var(--muted);
   }
   .btn-ghost:hover {
     background: var(--surface-2);
-    box-shadow: none;
-    transform: none;
+    color: var(--text);
   }
   .btn-sm {
-    padding: 0.3rem 0.8rem;
-    font-size: 0.825rem;
+    min-height: 28px;
+    padding: 0.15rem 0.8rem;
+    font-size: 0.8rem;
   }
 
   .chip {
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    border: 1.5px solid var(--ink);
     border-radius: 9999px;
-    padding: 0.12rem 0.6rem;
-    font-size: 0.75rem;
+    padding: 0.1rem 0.55rem;
+    font-size: 0.72rem;
     font-weight: 600;
     white-space: nowrap;
   }
 
   .input {
     width: 100%;
-    border: 2px solid var(--ink);
-    border-radius: 14px;
-    padding: 0.6rem 0.85rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    padding: 0.5rem 0.75rem;
     background: var(--surface);
     color: var(--text);
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     outline: none;
+    transition: border-color 0.12s ease;
+  }
+  .input:hover {
+    border-color: var(--line-hover);
   }
   .input:focus {
-    box-shadow: 0 0 0 3px var(--ds-sky);
+    border-color: var(--ds-blue);
   }
   .label {
     display: block;
     font-weight: 600;
-    font-size: 0.85rem;
-    margin-bottom: 0.35rem;
+    font-size: 0.8rem;
+    margin-bottom: 0.3rem;
   }
 
+  /* sort / segmented control: pill buttons, active one highlighted */
   .seg {
     display: inline-flex;
-    border: 2px solid var(--ink);
-    border-radius: 9999px;
-    overflow: hidden;
-    background: var(--surface);
+    gap: 0.25rem;
   }
   .seg > * {
-    padding: 0.35rem 0.9rem;
-    font-weight: 600;
+    padding: 0.35rem 0.8rem;
+    border-radius: 9999px;
+    font-weight: 700;
     font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .seg > *:hover {
+    background: var(--surface-2);
   }
   .seg > [data-active="true"] {
-    background: var(--ink);
-    color: var(--surface);
+    background: var(--surface-2);
+    color: var(--ds-blue);
   }
 
   .prose-ds h2 {
-    font-size: 1.05rem;
+    font-size: 1rem;
     font-weight: 700;
     margin: 1rem 0 0.35rem;
   }
@@ -353,7 +387,8 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .card-hover,
-  .btn {
+  .btn,
+  .input {
     transition: none;
   }
 }
