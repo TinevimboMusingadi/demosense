@@ -2,7 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { ArrowBigDown, ArrowBigUp, EyeOff, MapPin, MessageSquare, Share2 } from "lucide-react";
+import { ArrowBigDown, ArrowBigUp, BarChart2, EyeOff, Flame, MapPin, MessageSquare, Share2, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -40,23 +40,23 @@ export function VoteButtons({
     );
   };
   return (
-    <div className={clsx("flex items-center", vertical ? "flex-col gap-0.5" : "gap-1")}>
+    <div className={clsx("flex items-center", vertical ? "flex-col gap-0" : "gap-0.5")}>
       <button
         onClick={() => cast(1)}
         aria-label="Upvote"
         aria-pressed={state.myVote === 1}
         className={clsx(
-          "rounded-lg p-0.5 transition-colors hover:bg-pale",
-          state.myVote === 1 ? "text-blue" : "text-muted",
+          "rounded p-0.5 transition-colors hover:bg-surface-2 hover:text-vote-up",
+          state.myVote === 1 ? "text-vote-up" : "text-muted",
         )}
       >
-        <ArrowBigUp size={vertical ? 26 : 22} strokeWidth={2} fill={state.myVote === 1 ? "currentColor" : "none"} />
+        <ArrowBigUp size={vertical ? 24 : 20} strokeWidth={2} fill={state.myVote === 1 ? "currentColor" : "none"} />
       </button>
       <span
         className={clsx(
-          "min-w-6 text-center font-mono text-sm font-bold",
-          state.myVote === 1 && "text-blue",
-          state.myVote === -1 && "text-bad",
+          "min-w-6 text-center font-mono text-xs font-bold",
+          state.myVote === 1 && "text-vote-up",
+          state.myVote === -1 && "text-vote-down",
         )}
       >
         {compact(state.score)}
@@ -66,11 +66,11 @@ export function VoteButtons({
         aria-label="Downvote"
         aria-pressed={state.myVote === -1}
         className={clsx(
-          "rounded-lg p-0.5 transition-colors hover:bg-tred",
-          state.myVote === -1 ? "text-bad" : "text-muted",
+          "rounded p-0.5 transition-colors hover:bg-surface-2 hover:text-vote-down",
+          state.myVote === -1 ? "text-vote-down" : "text-muted",
         )}
       >
-        <ArrowBigDown size={vertical ? 26 : 22} strokeWidth={2} fill={state.myVote === -1 ? "currentColor" : "none"} />
+        <ArrowBigDown size={vertical ? 24 : 20} strokeWidth={2} fill={state.myVote === -1 ? "currentColor" : "none"} />
       </button>
     </div>
   );
@@ -104,19 +104,22 @@ function StructuredLine({ post }: { post: Post }) {
 
 export function PostMeta({ post }: { post: Post }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted">
       <Link href={`/d/${post.community.slug}`} className="flex items-center gap-1.5 font-bold text-text hover:underline">
         <CommunityIcon name={post.community.name} color={post.community.color} size={20} />
         d/{post.community.slug}
       </Link>
       <span aria-hidden>·</span>
       {post.author ? (
-        <Link href={`/u/${post.author.id}`} className="hover:underline">
-          {post.author.name}
-        </Link>
+        <span>
+          Posted by{" "}
+          <Link href={`/u/${post.author.id}`} className="hover:underline">
+            u/{post.author.name.replace(/\s+/g, "")}
+          </Link>
+        </span>
       ) : (
         <span className="inline-flex items-center gap-1">
-          <EyeOff size={12} /> Anonymous
+          <EyeOff size={12} /> Posted anonymously
         </span>
       )}
       <span aria-hidden>·</span>
@@ -133,63 +136,54 @@ export function PostMeta({ post }: { post: Post }) {
   );
 }
 
+const ACTION = "inline-flex items-center gap-1.5 rounded px-2 py-1.5 text-xs font-bold text-muted hover:bg-surface-2";
+
 export function PostCard({ post }: { post: Post }) {
   const s = post.structured as Record<string, unknown>;
   const qc = useQueryClient();
+  const href = post.type === "SURVEY" && post.survey_id ? `/surveys/${post.survey_id}` : `/post/${post.id}`;
   return (
-    <article className="card card-hover flex gap-1 p-3 sm:gap-3 sm:p-4">
-      <div className="pt-0.5">
+    <article className="card card-hover flex overflow-hidden">
+      <div className="flex w-10 shrink-0 justify-center bg-surface-2 py-2 sm:w-11">
         <VoteButtons score={post.score} myVote={post.my_vote} postId={post.id} />
       </div>
-      <div className="min-w-0 flex-1 space-y-1.5">
+      <div className="min-w-0 flex-1 px-2 pt-2 pb-1 sm:px-3">
         <PostMeta post={post} />
-        <div className="flex flex-wrap items-center gap-1.5">
-          <TypeBadge type={post.type} />
-          {post.type === "CONDITION_REPORT" && <SeverityBadge severity={s.severity as string} />}
-          {post.type === "OPPOSITION" && s.voter_suppression === true && (
-            <span className="chip" style={{ background: "var(--flag-red)", color: "#fff" }}>
-              Voter suppression
-            </span>
-          )}
-          {post.status && (
-            <span
-              className="chip"
-              style={{
-                background: post.status === "OPEN" ? "var(--flag-red)" : "var(--t-blue)",
-                color: post.status === "OPEN" ? "#fff" : "var(--ds-blue)",
-              }}
-            >
-              {post.status === "OPEN" ? "Needs answers" : prettyEnum(post.status)}
-            </span>
-          )}
-        </div>
-        <Link
-          href={post.type === "SURVEY" && post.survey_id ? `/surveys/${post.survey_id}` : `/post/${post.id}`}
-          onClick={() => qc.setQueryData(["post", post.id], post)}
-          className="block"
-        >
-          <h3 className="text-[1.08rem] leading-snug font-bold tracking-tight hover:text-blue">{post.title}</h3>
-          {post.body && <p className="mt-1 line-clamp-2 text-sm text-muted">{post.body}</p>}
+        <Link href={href} onClick={() => qc.setQueryData(["post", post.id], post)} className="mt-1.5 block">
+          <h3 className="inline text-[1.05rem] leading-snug font-semibold">{post.title}</h3>
+          <span className="ml-2 inline-flex flex-wrap items-center gap-1 align-middle">
+            <TypeBadge type={post.type} />
+            {post.type === "CONDITION_REPORT" && <SeverityBadge severity={s.severity as string} />}
+            {post.type === "OPPOSITION" && s.voter_suppression === true && (
+              <span className="chip" style={{ background: "var(--flag-red)", color: "#fff" }}>Voter suppression</span>
+            )}
+            {post.status && (
+              <span
+                className="chip"
+                style={{
+                  background: post.status === "OPEN" ? "var(--flag-red)" : "var(--t-blue)",
+                  color: post.status === "OPEN" ? "#fff" : "var(--ds-blue)",
+                }}
+              >
+                {post.status === "OPEN" ? "Needs answers" : prettyEnum(post.status)}
+              </span>
+            )}
+          </span>
+          {post.body && <p className="mt-1.5 line-clamp-3 text-sm text-text/80">{post.body}</p>}
         </Link>
-        <StructuredLine post={post} />
-        <div className="flex flex-wrap items-center gap-2 pt-1">
+        <div className="mt-1">
+          <StructuredLine post={post} />
+        </div>
+        <div className="-ml-2 mt-1 flex flex-wrap items-center gap-0.5">
+          <Link href={`/post/${post.id}`} className={ACTION}>
+            <MessageSquare size={16} /> {post.comment_count} {post.comment_count === 1 ? "Comment" : "Comments"}
+          </Link>
+          <button className={ACTION} onClick={() => navigator.clipboard?.writeText(`${location.origin}/post/${post.id}`)}>
+            <Share2 size={16} /> Share
+          </button>
           {post.issue_tags.map((t) => (
             <TagChip key={t} tag={t} href={`/?tag=${encodeURIComponent(t)}`} />
           ))}
-          <Link
-            href={`/post/${post.id}`}
-            className="ml-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-muted hover:bg-surface-2"
-          >
-            <MessageSquare size={14} /> {post.comment_count}
-            <span className="hidden sm:inline">{post.comment_count === 1 ? "comment" : "comments"}</span>
-          </Link>
-          <button
-            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-muted hover:bg-surface-2"
-            onClick={() => navigator.clipboard?.writeText(`${location.origin}/post/${post.id}`)}
-            aria-label="Copy link"
-          >
-            <Share2 size={14} />
-          </button>
         </div>
       </div>
     </article>
@@ -197,9 +191,9 @@ export function PostCard({ post }: { post: Post }) {
 }
 
 const SORTS = [
-  { key: "hot", label: "Hot" },
-  { key: "new", label: "New" },
-  { key: "top", label: "Top" },
+  { key: "hot", label: "Hot", icon: Flame },
+  { key: "new", label: "New", icon: Sparkles },
+  { key: "top", label: "Top", icon: BarChart2 },
 ] as const;
 
 /** Feed with Reddit-style sort + filter controls, all kept in the URL so views are shareable. */
@@ -222,17 +216,17 @@ export function FeedView({ base = {}, showTypeFilter = true }: { base?: FeedPara
   const items = feed.data?.pages.flatMap((p) => p.items) ?? [];
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="card flex flex-wrap items-center gap-2 px-2 py-1.5">
         <div className="seg" role="tablist" aria-label="Sort">
           {SORTS.map((s) => (
             <button key={s.key} data-active={sort === s.key} onClick={() => set("sort", s.key)} role="tab" aria-selected={sort === s.key}>
-              {s.label}
+              <s.icon size={16} className="mr-1.5 inline -mt-0.5" />{s.label}
             </button>
           ))}
         </div>
         {showTypeFilter && (
           <select
-            className="input !w-auto !rounded-full !py-1.5 text-sm"
+            className="input !w-auto !py-1 text-sm"
             value={type ?? ""}
             onChange={(e) => set("type", e.target.value || undefined)}
             aria-label="Filter by type"
@@ -246,7 +240,7 @@ export function FeedView({ base = {}, showTypeFilter = true }: { base?: FeedPara
           </select>
         )}
         <select
-          className="input !w-auto !rounded-full !py-1.5 text-sm"
+          className="input !w-auto !py-1 text-sm"
           value={tag ?? ""}
           onChange={(e) => set("tag", e.target.value || undefined)}
           aria-label="Filter by issue"

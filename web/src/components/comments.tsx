@@ -90,7 +90,7 @@ function CommentNode({ node, postId }: { node: Node; postId: number }) {
           )}
           {!collapsed && node.children.length > 0 && (
             <button
-              className="mt-1 w-4 flex-1 cursor-pointer border-l-2 border-line hover:border-blue"
+              className="mt-1 w-4 flex-1 cursor-pointer border-l-2 border-line-strong hover:border-blue"
               style={{ marginLeft: 8 }}
               onClick={() => setCollapsed(true)}
               aria-label="Collapse thread"
