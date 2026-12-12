@@ -9,7 +9,7 @@ import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { EmptyState, ErrorBox, PageHeader } from "@/components/ui";
 import { api, type Community, type County, type Post } from "@/lib/api";
 import { hasRole, ISSUE_TAGS, POST_TYPES, type PostTypeKey } from "@/lib/constants";
-import { useCommunities, useMe, useMyCommunities } from "@/lib/hooks";
+import { useCommunities, useHydrated, useMe, useMyCommunities } from "@/lib/hooks";
 
 type Field =
   | { key: string; label: string; kind: "select"; options: [string, string][]; required?: boolean; help?: string }
@@ -92,7 +92,7 @@ function SurveyBuilder({ questions, onChange }: { questions: Q[]; onChange: (q: 
   return (
     <div className="space-y-3">
       {questions.map((q, i) => (
-        <div key={i} className="rounded-2xl border-2 border-ink p-3" style={{ background: "var(--surface-2)" }}>
+        <div key={i} className="rounded-lg border border-line-strong p-3" style={{ background: "var(--surface-2)" }}>
           <div className="flex gap-2">
             <span className="font-mono text-sm font-bold">{i + 1}.</span>
             <input className="input !py-1.5" placeholder="Question" value={q.prompt} onChange={(e) => update(i, { prompt: e.target.value })} required minLength={3} />
@@ -147,6 +147,8 @@ export function SubmitView() {
   const router = useRouter();
   const qc = useQueryClient();
   const { data: me, isPending: meLoading } = useMe();
+  // Dropdown options come from cached queries; render the form only after hydration so server and client match.
+  const hydrated = useHydrated();
   const mine = useMyCommunities(!!me);
   const all = useCommunities();
   const counties = useQuery({ queryKey: ["counties"], queryFn: () => api<County[]>("/geo/counties") });
@@ -171,6 +173,7 @@ export function SubmitView() {
   }, [mine.data, all.data]);
   const chosenCommunity = community || mine.data?.find((c) => c.kind === "CLUB")?.slug || communityOptions[0]?.slug || "";
 
+  if (!hydrated) return <div className="card mx-auto h-96 max-w-3xl animate-pulse" />;
   if (!meLoading && !me)
     return (
       <EmptyState title="Sign in to post">
@@ -229,14 +232,14 @@ export function SubmitView() {
                   disabled={!!isLocked}
                   onClick={() => setType(t)}
                   className={clsx(
-                    "flex items-start gap-3 rounded-2xl border-2 p-3 text-left transition-all",
-                    type === t ? "border-ink shadow-hard-sm" : "border-line hover:border-ink",
+                    "flex items-start gap-3 rounded-lg border p-3 text-left transition-all",
+                    type === t ? "border-blue" : "border-line hover:border-line-hover",
                     isLocked && "opacity-50",
                   )}
                   style={{ background: type === t ? m.bg : "var(--surface)" }}
                   aria-pressed={type === t}
                 >
-                  <span className="mt-0.5 rounded-lg border-2 border-ink bg-surface p-1"><Icon size={16} /></span>
+                  <span className="mt-0.5 rounded-lg border border-line-strong bg-surface p-1"><Icon size={16} /></span>
                   <span>
                     <span className="flex items-center gap-1.5 font-semibold">
                       {m.label} {isLocked && <Lock size={12} />}
@@ -275,7 +278,7 @@ export function SubmitView() {
           </Labeled>
 
           {(FIELDS[type]?.length ?? 0) > 0 && (
-            <div className="rounded-2xl border-2 border-ink p-4" style={{ background: meta.bg }}>
+            <div className="rounded-lg border border-line-strong p-4" style={{ background: meta.bg }}>
               <div className="mb-3 text-sm font-bold" style={{ color: meta.fg }}>{meta.label} details</div>
               <div className="grid gap-4 sm:grid-cols-2">
                 {FIELDS[type]!.map((f) => {
