@@ -25,9 +25,9 @@ export function KpiTile({ kpi, accent }: { kpi: Kpi; accent: string }) {
   const up = (change ?? 0) >= 0;
   return (
     <div className="card relative overflow-hidden p-4">
-      <div className="absolute top-0 right-0 h-10 w-10 rounded-bl-[20px] border-b-2 border-l-2 border-ink" style={{ background: accent }} />
-      <div className="pr-10 text-xs font-semibold tracking-wide text-muted uppercase">{kpi.label}</div>
-      <div className="mt-2 font-mono text-3xl font-bold tracking-tight">
+      <div className="absolute inset-x-0 top-0 h-1" style={{ background: accent }} />
+      <div className="text-xs font-semibold tracking-wide text-muted uppercase">{kpi.label}</div>
+      <div className="mt-1.5 font-mono text-2xl font-bold">
         {kpi.unit === "$" && "$"}
         {compact(kpi.value)}
       </div>
@@ -116,7 +116,7 @@ export function CountyMap({
           </svg>
           {hover && (
             <div
-              className="pointer-events-none absolute z-10 min-w-44 rounded-xl border-2 border-ink bg-surface p-2.5 text-xs shadow-hard-sm"
+              className="pointer-events-none absolute z-10 min-w-44 rounded-md border border-line-strong bg-surface p-2.5 text-xs"
               style={{ left: Math.min(hover.x + 12, 280), top: hover.y + 12 }}
             >
               <div className="text-sm font-bold">{caMap.counties.find((c) => c.fips === hover.fips)?.name} County</div>
@@ -174,7 +174,7 @@ function ChartTooltip({ active, payload, label }: TooltipContentProps<ValueType,
   if (!active || !payload?.length) return null;
   const rows = [...payload].sort((a, b) => Number(b.value) - Number(a.value));
   return (
-    <div className="rounded-xl border-2 border-ink bg-surface p-2.5 text-xs shadow-hard-sm">
+    <div className="rounded-md border border-line-strong bg-surface p-2.5 text-xs">
       <div className="mb-1 font-bold">Week of {new Date(String(label)).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</div>
       {rows.map((r) => (
         <div key={String(r.dataKey)} className="flex items-center justify-between gap-4">
@@ -236,7 +236,7 @@ export function HBar({ data, color = "var(--series-1)" }: { data: { label: strin
         <YAxis type="category" dataKey="label" width={130} tick={{ fontSize: 12, fill: "var(--text)" }} axisLine={false} tickLine={false} />
         <Tooltip cursor={{ fill: "var(--surface-2)" }}
           content={({ active, payload }) => active && payload?.length ? (
-            <div className="rounded-xl border-2 border-ink bg-surface px-2.5 py-1.5 text-xs shadow-hard-sm">
+            <div className="rounded-md border border-line-strong bg-surface px-2.5 py-1.5 text-xs">
               <b>{payload[0].payload.label}</b>: <span className="font-mono">{payload[0].value}</span>
             </div>
           ) : null} />

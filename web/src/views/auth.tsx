@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { Logo, ShapeCluster } from "@/components/shapes";
+import { Logo } from "@/components/shapes";
 import { ErrorBox } from "@/components/ui";
 import { api, type County, type User } from "@/lib/api";
 
@@ -18,17 +18,16 @@ const DEMO = [
 function AuthFrame({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
   return (
     <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-[1fr_1.1fr]">
-      <div className="card dot-grid relative hidden flex-col justify-between overflow-hidden p-6 md:flex" style={{ background: "var(--ds-pale)" }}>
+      <div className="card relative hidden flex-col justify-between overflow-hidden p-6 md:flex" style={{ background: "var(--ds-pale)" }}>
         <Logo />
         <div>
-          <h2 className="text-3xl leading-tight font-bold tracking-tight">
+          <h2 className="text-2xl leading-tight font-bold">
             Nobody gets ignored because their data wasn&apos;t important enough.
           </h2>
           <p className="mt-3 text-muted">
             File once. Your club, county and state see it instantly — summarised, mapped and ready to act on.
           </p>
         </div>
-        <ShapeCluster className="h-28 w-44 self-end" />
       </div>
       <div className="card p-6 sm:p-8">
         <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
@@ -81,7 +80,7 @@ export function LoginView() {
       <p className="mt-4 text-sm text-muted">
         New here? <Link href="/register" className="font-semibold text-blue hover:underline">Create an account</Link>
       </p>
-      <div className="mt-6 rounded-2xl border-2 border-dashed border-line p-4">
+      <div className="mt-6 rounded-lg border border-dashed border-line-strong p-4">
         <div className="mb-2 text-xs font-bold tracking-wider text-muted uppercase">Try a demo account</div>
         <div className="grid gap-2 sm:grid-cols-2">
           {DEMO.map((d) => (

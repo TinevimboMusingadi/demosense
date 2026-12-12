@@ -32,7 +32,7 @@ function Panel({ title, icon, children, action, className = "" }: {
 
 const STATUS_STYLE: Record<string, { label: string; bg: string; fg: string }> = {
   at_risk: { label: "At risk", bg: "var(--flag-red)", fg: "#fff" },
-  watch: { label: "Watch", bg: "var(--t-warn)", fg: "#7a5200" },
+  watch: { label: "Watch", bg: "var(--t-warn)", fg: "var(--f-warn)" },
   no_report: { label: "No report", bg: "var(--surface-2)", fg: "var(--muted)" },
   healthy: { label: "Healthy", bg: "var(--t-blue)", fg: "var(--ds-blue)" },
 };
@@ -97,7 +97,7 @@ function MorningBrief({ scope, label }: { scope: string; label: string }) {
             </ReactMarkdown>
           </div>
           {Array.isArray(s.keywords) && s.keywords.length > 0 && (
-            <div className="mt-3 border-t-2 border-dashed border-line pt-3">
+            <div className="mt-3 border-t border-dashed border-line-strong pt-3">
               <div className="mb-1.5 text-xs font-bold tracking-wider text-muted uppercase">Keyword index</div>
               <div className="flex flex-wrap gap-1.5">
                 {(s.keywords as { term: string; docs: number }[]).slice(0, 18).map((k) => (
@@ -148,7 +148,7 @@ function AlertsPanel({ county }: { county?: string }) {
       {alerts.data?.length === 0 && <p className="text-sm text-muted">No open alerts. 🎉</p>}
       <ul className="space-y-2.5">
         {alerts.data?.map((a) => (
-          <li key={a.id} className="flex gap-3 rounded-2xl border-2 border-ink p-3" style={{ background: a.severity === "CRITICAL" ? "var(--t-red)" : a.severity === "WARNING" ? "var(--t-warn)" : "var(--surface-2)" }}>
+          <li key={a.id} className="flex gap-3 rounded-lg border border-line-strong p-3" style={{ background: a.severity === "CRITICAL" ? "var(--t-red)" : a.severity === "WARNING" ? "var(--t-warn)" : "var(--surface-2)" }}>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="chip bg-surface !text-[10px]">{a.severity}</span>

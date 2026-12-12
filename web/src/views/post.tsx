@@ -89,10 +89,10 @@ function Detail({ post }: { post: Post }) {
             <TypeBadge type={post.type} size="md" />
             {post.status && <span className="chip">{prettyEnum(post.status)}</span>}
           </div>
-          <h1 className="text-2xl leading-tight font-bold tracking-tight">{post.title}</h1>
+          <h1 className="text-xl leading-snug font-semibold">{post.title}</h1>
           {post.body && <div className="text-[1rem] leading-relaxed whitespace-pre-wrap">{post.body}</div>}
           {fields.length > 0 && (
-            <dl className="grid gap-x-6 gap-y-2 rounded-2xl border-2 border-ink p-4 sm:grid-cols-2" style={{ background: "var(--surface-2)" }}>
+            <dl className="grid gap-x-6 gap-y-2 rounded-lg border border-line-strong p-4 sm:grid-cols-2" style={{ background: "var(--surface-2)" }}>
               {fields.map(([k, v]) => (
                 <div key={k} className="flex items-center justify-between gap-3 text-sm sm:block">
                   <dt className="text-xs font-semibold tracking-wide text-muted uppercase">{FIELD_LABELS[k] ?? prettyEnum(k)}</dt>
@@ -122,7 +122,7 @@ function Detail({ post }: { post: Post }) {
           </div>
         </div>
       </div>
-      <div className="border-t-2 border-ink p-4 sm:p-6">
+      <div className="border-t border-line-strong p-4 sm:p-6">
         <h2 className="mb-3 font-bold">{plural(post.comment_count, "comment")}</h2>
         <CommentForm postId={post.id} />
         <div className="mt-5">

@@ -123,7 +123,7 @@ export function CalendarView() {
           return (
             <section key={day} className="flex gap-4">
               <div className="w-16 shrink-0 text-center">
-                <div className="rounded-2xl border-2 border-ink bg-surface py-1.5 shadow-hard-sm">
+                <div className="rounded-lg border border-line-strong bg-surface py-1.5">
                   <div className="text-xs font-bold text-flag uppercase">{d.toLocaleDateString(undefined, { month: "short" })}</div>
                   <div className="font-mono text-2xl font-bold">{d.getDate()}</div>
                   <div className="text-[10px] text-muted uppercase">{d.toLocaleDateString(undefined, { weekday: "short" })}</div>
@@ -220,7 +220,7 @@ export function HelpView() {
                 </div>
                 <div className="mt-1.5 font-bold">{t.subject}</div>
                 <p className="text-sm text-muted">{t.body}</p>
-                {t.resolution && <p className="mt-2 rounded-xl bg-tblue px-3 py-2 text-sm"><b>Resolution:</b> {t.resolution}</p>}
+                {t.resolution && <p className="mt-2 rounded-md bg-tblue px-3 py-2 text-sm"><b>Resolution:</b> {t.resolution}</p>}
                 {staff && all && t.status !== "RESOLVED" && (
                   <div className="mt-2 flex gap-2">
                     {t.status === "OPEN" && <button className="btn btn-sm" onClick={() => update(t.id, "IN_PROGRESS")}>Start</button>}

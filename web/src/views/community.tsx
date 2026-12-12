@@ -4,7 +4,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarDays, HeartPulse, Plus, Users } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ShapeCluster } from "@/components/shapes";
 import { FeedView } from "@/components/posts";
 import { Rail, RailCard } from "@/components/rail";
 import { CommunityIcon, ErrorBox, Skeleton } from "@/components/ui";
@@ -48,17 +47,15 @@ export function CommunityView() {
   return (
     <div className="space-y-4">
       <div className="card overflow-hidden">
-        <div className="dot-grid relative h-24 border-b-2 border-ink sm:h-28" style={{ background: d?.color ?? "var(--ds-blue)" }}>
-          <ShapeCluster className="absolute right-4 bottom-2 h-20 w-32 opacity-95" />
-        </div>
-        <div className="flex flex-wrap items-end gap-3 px-4 pb-4 sm:px-6">
-          <div className="-mt-8 rounded-2xl bg-surface p-1">
+        <div className="h-20 sm:h-24" style={{ background: d?.color ?? "var(--ds-blue)" }} />
+        <div className="flex flex-wrap items-end gap-3 px-4 pb-3 sm:px-5">
+          <div className="-mt-6 rounded-full bg-surface p-1">
             {d ? <CommunityIcon name={d.name} color={d.color} size={64} /> : <Skeleton className="h-16 w-16" />}
           </div>
           <div className="min-w-0 flex-1 pt-2">
             {d ? (
               <>
-                <h1 className="text-2xl font-bold tracking-tight">{d.name}</h1>
+                <h1 className="text-xl font-bold sm:text-2xl">{d.name}</h1>
                 <div className="text-sm text-muted">
                   d/{d.slug} · {KIND_LABEL[d.kind]}
                   {d.parent_slug && (
@@ -73,8 +70,8 @@ export function CommunityView() {
             )}
           </div>
           <div className="flex gap-2">
-            <Link href={`/submit?community=${slug}`} className="btn btn-red btn-sm">
-              <Plus size={14} strokeWidth={3} /> Post
+            <Link href={`/submit?community=${slug}`} className="btn btn-sm">
+              <Plus size={14} strokeWidth={2.5} /> Create post
             </Link>
             <button className={d?.is_member ? "btn btn-sm" : "btn btn-primary btn-sm"} onClick={toggleJoin}>
               {d?.is_member ? "Joined" : "Join"}
@@ -95,11 +92,11 @@ export function CommunityView() {
             <RailCard title={`About ${KIND_LABEL[d.kind].toLowerCase()}`} accent={d.color}>
               <p className="text-sm">{d.description}</p>
               <div className="mt-3 grid grid-cols-2 gap-2 text-center">
-                <div className="rounded-xl bg-surface-2 p-2">
+                <div className="rounded-md bg-surface-2 p-2">
                   <div className="font-mono text-xl font-bold">{d.member_count}</div>
                   <div className="text-xs text-muted">members</div>
                 </div>
-                <div className="rounded-xl bg-surface-2 p-2">
+                <div className="rounded-md bg-surface-2 p-2">
                   <div className="font-mono text-xl font-bold">{d.post_count}</div>
                   <div className="text-xs text-muted">posts</div>
                 </div>
@@ -127,7 +124,7 @@ export function CommunityView() {
                   ["Officers", `${latest.officers_filled}/${latest.officers_total}`],
                   ["Vol. hours", latest.volunteer_hours],
                 ].map(([k, v]) => (
-                  <div key={k} className="rounded-xl bg-surface-2 p-2">
+                  <div key={k} className="rounded-md bg-surface-2 p-2">
                     <dt className="text-xs text-muted">{k}</dt>
                     <dd className="font-mono font-bold">{v}</dd>
                   </div>

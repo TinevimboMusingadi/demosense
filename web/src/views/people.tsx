@@ -97,7 +97,7 @@ export function ProfileView() {
   const p = u.data!;
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      <div className="card dot-grid flex flex-wrap items-center gap-4 p-5 sm:p-6">
+      <div className="card flex flex-wrap items-center gap-4 p-5 sm:p-6">
         <Avatar name={p.name} color={p.avatar_color} size={72} />
         <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-bold tracking-tight">{p.name}</h1>

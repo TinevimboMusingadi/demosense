@@ -83,7 +83,7 @@ export function LibraryView() {
       <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {CATS.map((c, i) => (
           <button key={c} onClick={() => setCat(cat === c ? undefined : c)} aria-pressed={cat === c}
-            className={clsx("flex items-center gap-2 rounded-2xl border-2 px-3 py-2.5 text-left text-sm font-semibold", cat === c ? "border-ink shadow-hard-sm" : "border-line hover:border-ink")}
+            className={clsx("flex items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-sm font-semibold", cat === c ? "border-blue" : "border-line hover:border-line-hover")}
             style={{ background: CAT_COLORS[i] }}>
             <BookOpen size={16} /> {c === "gotv" ? "GOTV" : prettyEnum(c)}
           </button>

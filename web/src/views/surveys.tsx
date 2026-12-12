@@ -31,7 +31,7 @@ export function SurveysView() {
         {surveys.data?.map((s) => (
           <Link key={s.id} href={`/surveys/${s.id}`} className="card card-hover flex flex-col p-5">
             <div className="mb-3 flex items-center justify-between">
-              <span className="rounded-xl border-2 border-ink p-2" style={{ background: "var(--t-sky)" }}><ClipboardList size={18} /></span>
+              <span className="rounded-md border border-line-strong p-2" style={{ background: "var(--t-sky)" }}><ClipboardList size={18} /></span>
               {s.my_answers ? (
                 <span className="chip" style={{ background: "var(--t-blue)", color: "var(--ds-blue)" }}><CheckCircle2 size={12} /> Answered</span>
               ) : s.is_open ? (
@@ -56,7 +56,7 @@ function ResultBars({ q, r }: { q: SurveyQuestion; r: QuestionResult }) {
     return r.text_samples.length ? (
       <ul className="space-y-2">
         {r.text_samples.map((t, i) => (
-          <li key={i} className="rounded-xl bg-surface-2 px-3 py-2 text-sm">&ldquo;{t}&rdquo;</li>
+          <li key={i} className="rounded-md bg-surface-2 px-3 py-2 text-sm">&ldquo;{t}&rdquo;</li>
         ))}
       </ul>
     ) : <p className="text-sm text-muted">No written answers yet.</p>;
@@ -170,7 +170,7 @@ export function SurveyDetailView() {
                   <div className="flex gap-2">
                     {[1, 2, 3, 4, 5].map((n) => (
                       <button type="button" key={n} onClick={() => set(q.id, n)} aria-pressed={answers[q.id] === n}
-                        className={clsx("h-11 w-11 rounded-xl border-2 border-ink font-mono font-bold", answers[q.id] === n ? "bg-blue text-on-blue shadow-hard-sm" : "bg-surface")}>
+                        className={clsx("h-11 w-11 rounded-md border border-line-strong font-mono font-bold", answers[q.id] === n ? "bg-blue text-on-blue" : "bg-surface")}>
                         {n}
                       </button>
                     ))}
@@ -188,7 +188,7 @@ export function SurveyDetailView() {
                               set(q.id, on ? arr.filter((x) => x !== o) : [...arr, o]);
                             } else set(q.id, o);
                           }}
-                          className={clsx("rounded-xl border-2 px-3 py-2 text-left text-sm font-medium", on ? "border-ink bg-pale shadow-hard-sm" : "border-line hover:border-ink")}>
+                          className={clsx("rounded-md border px-3 py-2 text-left text-sm font-medium", on ? "border-blue bg-pale" : "border-line hover:border-line-hover")}>
                           {o}
                         </button>
                       );
