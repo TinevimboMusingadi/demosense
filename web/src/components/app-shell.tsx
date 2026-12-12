@@ -87,7 +87,7 @@ function SearchBox() {
     <form onSubmit={submit} className="relative hidden w-full max-w-md md:block" role="search">
       <Search size={16} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" />
       <input
-        className="input !rounded-full !py-2 !pl-10"
+        className="input !h-9 !rounded-full !border-line-strong !bg-surface-2 !py-1 !pl-10 hover:!border-blue focus:!bg-surface"
         placeholder="Search reports, stories, clubs…"
         value={q}
         onChange={(e) => setQ(e.target.value)}
@@ -112,7 +112,7 @@ function UserMenu() {
   return (
     <div className="relative">
       <button
-        className="flex items-center gap-2 rounded-full border-2 border-transparent py-0.5 pr-2 pl-0.5 hover:border-ink"
+        className="flex items-center gap-2 rounded-md border border-transparent py-0.5 pr-2 pl-0.5 hover:border-line-strong"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="menu"
@@ -129,14 +129,14 @@ function UserMenu() {
           role="menu"
           onMouseLeave={() => setOpen(false)}
         >
-          <Link href={`/u/${me.id}`} className="block rounded-xl px-3 py-2 text-sm hover:bg-surface-2" onClick={() => setOpen(false)}>
+          <Link href={`/u/${me.id}`} className="block rounded-md px-3 py-2 text-sm hover:bg-surface-2" onClick={() => setOpen(false)}>
             My profile
           </Link>
-          <Link href="/settings" className="block rounded-xl px-3 py-2 text-sm hover:bg-surface-2" onClick={() => setOpen(false)}>
+          <Link href="/settings" className="block rounded-md px-3 py-2 text-sm hover:bg-surface-2" onClick={() => setOpen(false)}>
             Edit profile & expertise
           </Link>
           <button
-            className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm hover:bg-surface-2"
+            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm hover:bg-surface-2"
             onClick={() => logout.mutate(undefined, { onSuccess: () => router.push("/") })}
           >
             <LogOut size={14} /> Sign out
@@ -152,18 +152,18 @@ function NavSection({ title, items, pathname }: {
 }) {
   if (!items || items.length === 0) return null;
   return (
-    <div className="mt-5">
-      <div className="mb-1.5 px-3 text-xs font-bold tracking-wider text-muted uppercase">{title}</div>
+    <div className="mt-3 border-t border-line pt-3">
+      <div className="mb-1 px-3 text-[11px] font-bold tracking-wider text-muted uppercase">{title}</div>
       {items.map((c) => (
         <Link
           key={c.slug}
           href={`/d/${c.slug}`}
           className={clsx(
-            "flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-sm hover:bg-surface-2",
+            "flex items-center gap-2.5 rounded-md px-3 py-1.5 text-sm hover:bg-surface-2",
             pathname === `/d/${c.slug}` && "bg-surface-2 font-semibold",
           )}
         >
-          <CommunityIcon name={c.name} color={c.color} size={22} />
+          <CommunityIcon name={c.name} color={c.color} size={20} />
           <span className="truncate">{c.name}</span>
         </Link>
       ))}
@@ -190,7 +190,7 @@ function CommunityList() {
 function LeftNav() {
   const pathname = usePathname();
   return (
-    <nav className="sticky top-[72px] hidden h-[calc(100vh-80px)] w-64 shrink-0 overflow-y-auto pr-2 pb-8 lg:block" aria-label="Main">
+    <nav className="card sticky top-[60px] hidden max-h-[calc(100vh-72px)] w-60 shrink-0 self-start overflow-y-auto p-2 lg:block" aria-label="Main">
       {NAV.map(({ href, label, icon: Icon }) => {
         const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
         return (
@@ -198,11 +198,11 @@ function LeftNav() {
             key={href}
             href={href}
             className={clsx(
-              "flex items-center gap-3 rounded-full px-3 py-2 text-[0.95rem] font-medium",
-              active ? "border-2 border-ink bg-blue text-on-blue shadow-hard-sm" : "border-2 border-transparent hover:bg-surface-2",
+              "flex items-center gap-3 rounded-md px-3 py-2 text-sm",
+              active ? "bg-surface-2 font-semibold text-text" : "text-text hover:bg-surface-2",
             )}
           >
-            <Icon size={18} /> {label}
+            <Icon size={18} className={active ? "text-blue" : "text-muted"} /> {label}
           </Link>
         );
       })}
@@ -217,22 +217,21 @@ function BottomTabs() {
   const pathname = usePathname();
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-ink bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line-strong bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
       aria-label="Tabs"
     >
       <div className="mx-auto flex max-w-lg justify-around">
         {TABS.map(({ href, label, icon: Icon }) => {
           const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
-          const isPost = href === "/submit";
           return (
             <Link key={href} href={href} className="flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-semibold">
               <span
                 className={clsx(
-                  "flex h-8 w-12 items-center justify-center rounded-full",
-                  isPost ? "border-2 border-ink bg-flag text-white" : active ? "bg-pale text-blue" : "text-muted",
+                  "flex h-7 w-12 items-center justify-center",
+                  active ? "text-blue" : "text-muted",
                 )}
               >
-                <Icon size={19} strokeWidth={2.4} />
+                <Icon size={20} strokeWidth={active ? 2.4 : 2} />
               </span>
               <span className={active ? "text-blue" : "text-muted"}>{label}</span>
             </Link>
@@ -246,8 +245,8 @@ function BottomTabs() {
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <>
-      <header className="sticky top-0 z-40 border-b-2 border-ink bg-surface">
-        <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-3 px-4">
+      <header className="sticky top-0 z-40 border-b border-line-strong bg-surface">
+        <div className="mx-auto flex h-12 max-w-[1400px] items-center gap-2 px-4">
           <Link href="/" aria-label="DemoSense home" className="shrink-0">
             <Logo />
           </Link>
@@ -259,8 +258,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link href="/search" className="btn btn-ghost !px-2.5 md:hidden" aria-label="Search">
             <Search size={18} />
           </Link>
-          <Link href="/submit" className="btn btn-red hidden sm:inline-flex">
-            <Plus size={16} strokeWidth={3} /> Create
+          <Link href="/submit" className="btn btn-ghost hidden !text-text sm:inline-flex">
+            <Plus size={18} strokeWidth={2} /> Create
           </Link>
           <ThemeToggle />
           <Suspense>
@@ -268,8 +267,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Suspense>
         </div>
       </header>
-      <div className="mx-auto flex max-w-[1400px] gap-6 px-4 pt-5 pb-28 lg:pb-12">
-        <Suspense fallback={<div className="hidden w-64 shrink-0 lg:block" />}>
+      <div className="mx-auto flex max-w-[1280px] gap-5 px-4 pt-4 pb-24 lg:pb-12">
+        <Suspense fallback={<div className="hidden w-60 shrink-0 lg:block" />}>
           <LeftNav />
         </Suspense>
         <main className="min-w-0 flex-1">{children}</main>
