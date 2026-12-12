@@ -7,17 +7,18 @@ import type { ReactNode } from "react";
 import { api, type Alert, type Summary } from "@/lib/api";
 import { timeAgo } from "@/lib/format";
 import { useMe } from "@/lib/hooks";
-import { StarRow } from "./shapes";
+import { Logo } from "./shapes";
 
+/** Sidebar card: a small uppercase title row above the content, like a forum's community widgets. */
 export function RailCard({ title, icon, children, accent = "var(--ds-blue)" }: {
   title: string; icon?: ReactNode; children: ReactNode; accent?: string;
 }) {
   return (
     <section className="card overflow-hidden">
-      <div className="flex items-center gap-2 border-b-2 border-ink px-4 py-2.5 font-bold" style={{ background: accent, color: "#fff" }}>
-        {icon} {title}
+      <div className="flex items-center gap-2 px-3 pt-3 pb-2 text-xs font-bold tracking-wide text-muted uppercase">
+        {icon && <span style={{ color: accent }}>{icon}</span>} {title}
       </div>
-      <div className="p-4">{children}</div>
+      <div className="px-3 pb-3">{children}</div>
     </section>
   );
 }
@@ -25,23 +26,22 @@ export function RailCard({ title, icon, children, accent = "var(--ds-blue)" }: {
 export function AboutCard() {
   const { data: me } = useMe();
   return (
-    <section className="card dot-grid overflow-hidden p-4">
-      <StarRow className="mb-2 h-7 w-20" />
-      <h2 className="text-lg font-bold">Every voice, rolled up.</h2>
-      <p className="mt-1 text-sm text-muted">
-        Clubs and members file structured reports, stories and surveys. DemoSense rolls them up by county and issue so
-        leadership knows what&apos;s happening by the next morning — no inbox required.
-      </p>
-      {!me && (
-        <div className="mt-3 flex gap-2">
-          <Link href="/register" className="btn btn-primary btn-sm">
-            Join DemoSense
-          </Link>
-          <Link href="/login" className="btn btn-sm">
-            Sign in
-          </Link>
+    <section className="card overflow-hidden">
+      <div className="h-9 bg-blue" />
+      <div className="px-3 pb-3">
+        <div className="-mt-4 flex items-end gap-2">
+          <span className="rounded-full bg-surface p-0.5"><Logo withWord={false} /></span>
+          <h2 className="pb-0.5 text-base font-bold">Home</h2>
         </div>
-      )}
+        <p className="mt-2 text-sm">
+          Your front page for what clubs and members are reporting. Everything rolls up by county and issue so
+          leadership knows what&apos;s happening by the next morning.
+        </p>
+        <div className="mt-3 grid gap-2">
+          <Link href="/submit" className="btn btn-primary w-full">Create post</Link>
+          {!me && <Link href="/register" className="btn w-full">Join DemoSense</Link>}
+        </div>
+      </div>
     </section>
   );
 }
@@ -89,7 +89,7 @@ export function TrendingCard({ scope = "state:CA" }: { scope?: string }) {
           <Link
             key={k.term}
             href={`/search?q=${encodeURIComponent(k.term)}`}
-            className="rounded-full border-[1.5px] border-ink bg-surface px-2.5 py-0.5 text-xs font-semibold hover:bg-pale"
+            className="rounded-full border border-line-strong bg-surface px-2.5 py-0.5 text-xs font-semibold hover:bg-pale"
           >
             {k.term} <span className="font-mono text-muted">{k.docs}</span>
           </Link>
